@@ -489,6 +489,17 @@ fn create(comp: &Compositor) -> windows_core::Result<()> {
         glass,
         true,
     )?;
+    // Settings is a normal user-facing window, not an anonymous desktop overlay.
+    // Give Windows and accessibility tools a title and an Alt+Tab entry.
+    unsafe {
+        SetWindowTextW(popup.hwnd, w!("FCMA Settings"))?;
+        let ex_style = GetWindowLongPtrW(popup.hwnd, GWL_EXSTYLE);
+        SetWindowLongPtrW(
+            popup.hwnd,
+            GWL_EXSTYLE,
+            (ex_style & !(WS_EX_TOOLWINDOW.0 as isize)) | WS_EX_APPWINDOW.0 as isize,
+        );
+    }
     let dpi = fitted_dpi(popup.hwnd);
     let gfx = Gfx::shared(comp)?;
     let tier = {
