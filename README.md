@@ -17,6 +17,12 @@
 
 ## Run
 
+### Actual settings window
+
+![FCMA Aurora running on Windows](docs/assets/fcma-aurora.png)
+
+[Pearl screenshot](docs/assets/fcma-pearl.png) · [Midnight screenshot](docs/assets/fcma-midnight.png)
+
 Download a portable archive from Releases, extract the entire folder and open `fcma.exe`. Keep `fcma-guard.exe`, fonts and branding alongside it. Builds are unsigned. The first FCMA release is a preview; Windows 10 compatibility is inherited and has not been validated.
 
 Settings are stored in `%APPDATA%\FCMA`. FCMA does not import or overwrite an Azr profile. Autostart, taskbar takeover, clipboard history, online lyrics and LAN sharing remain opt-in. Avoid running both apps at once because their desktop features overlap.

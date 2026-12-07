@@ -17,6 +17,10 @@
 
 ## Sử dụng
 
+![Giao diện Aurora chạy thực tế trên Windows](docs/assets/fcma-aurora.png)
+
+[Xem Pearl](docs/assets/fcma-pearl.png) · [Xem Midnight](docs/assets/fcma-midnight.png)
+
 Tải ZIP portable ở Releases, giải nén toàn bộ rồi mở `fcma.exe`. Giữ `fcma-guard.exe`, font và thư mục thương hiệu đi kèm. Bản build chưa ký số. Phiên bản FCMA đầu tiên là bản xem trước; chưa xác minh tương thích Windows 10.
 
 Cấu hình được lưu ở `%APPDATA%\FCMA`, không ghi đè cấu hình Azr. Tự khởi động, thay thế taskbar, lịch sử clipboard, lời nhạc trực tuyến và chia sẻ LAN vẫn cần bật riêng. Nên thoát Azr trước khi chạy FCMA để tránh trùng tính năng desktop.
