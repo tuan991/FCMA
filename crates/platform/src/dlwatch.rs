@@ -1,4 +1,4 @@
-use azr_core::notch::download::{steam_libraries, steam_progress, vdf_value, Download, Source};
+use fcma_core::notch::download::{steam_libraries, steam_progress, vdf_value, Download, Source};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
@@ -161,7 +161,7 @@ struct Steam {
 }
 
 fn steam() -> Option<Steam> {
-    let root = std::env::var("AZR_TEST_STEAM")
+    let root = std::env::var("FCMA_TEST_STEAM")
         .ok()
         .or_else(|| reg_str("Software\\Valve\\Steam", "SteamPath"))?
         .replace('/', "\\");
@@ -272,7 +272,7 @@ fn writer_of(path: &Path) -> Option<String> {
 }
 
 fn downloads_dir() -> Option<PathBuf> {
-    std::env::var_os("AZR_TEST_DOWNLOADS")
+    std::env::var_os("FCMA_TEST_DOWNLOADS")
         .map(PathBuf::from)
         .or_else(crate::downloads::folder)
 }
@@ -318,7 +318,7 @@ pub fn spawn(notify: impl Fn() + Send + 'static) -> Watch {
                 windows::Win32::System::Com::COINIT_MULTITHREADED,
             );
         }
-        if let Ok(kind) = std::env::var("AZR_FAKE_DOWNLOAD") {
+        if let Ok(kind) = std::env::var("FCMA_FAKE_DOWNLOAD") {
             let t0 = Instant::now();
             let mut sent_done = false;
             loop {

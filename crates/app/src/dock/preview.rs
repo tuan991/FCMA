@@ -1,7 +1,7 @@
 use crate::popup::Popup;
-use azr_platform::text::{render, Style};
-use azr_platform::wins::{snapshot, thumbnail};
-use azr_ui::gfx::Gfx;
+use fcma_platform::text::{render, Style};
+use fcma_platform::wins::{snapshot, thumbnail};
+use fcma_ui::gfx::Gfx;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use windows::core::w;
@@ -103,7 +103,7 @@ impl Peek {
     fn new(comp: &Compositor) -> Result<Self> {
         let popup = Popup::new(
             comp,
-            w!("AzrDockPeek"),
+            w!("FCMADockPeek"),
             Some(peek_proc),
             WS_EX_TRANSPARENT,
             crate::prefs::glass((10.0, 10.0), 0.0, crate::prefs::Role::Dark),
@@ -195,7 +195,7 @@ impl Preview {
         TARGET.store(dock_hwnd.0 as isize, Ordering::Relaxed);
         let popup = Popup::new(
             comp,
-            w!("AzrPreview"),
+            w!("FCMAPreview"),
             Some(proc),
             WINDOW_EX_STYLE(0),
             crate::prefs::glass((10.0, 10.0), 18.0 * dpi, crate::prefs::Role::Dark),
@@ -211,7 +211,7 @@ impl Preview {
         })
     }
 
-    pub fn panel_mut(&mut self) -> &mut azr_ui::glass::GlassPanel {
+    pub fn panel_mut(&mut self) -> &mut fcma_ui::glass::GlassPanel {
         &mut self.popup.panel
     }
 

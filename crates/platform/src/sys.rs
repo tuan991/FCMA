@@ -169,7 +169,7 @@ pub fn accent_color() -> Option<[u8; 3]> {
 }
 
 pub fn screen_size() -> (i32, i32) {
-    if let Some(p) = std::env::var_os("AZR_SCREEN_FILE") {
+    if let Some(p) = std::env::var_os("FCMA_SCREEN_FILE") {
         if let Ok(text) = std::fs::read_to_string(p) {
             if let Some((w, h)) = text.trim().split_once('x') {
                 if let (Ok(w), Ok(h)) = (w.parse(), h.parse()) {
@@ -284,7 +284,7 @@ pub fn trim_later(ms: u64) {
     use std::sync::atomic::Ordering;
     let gen = TRIM_GEN.fetch_add(1, Ordering::Relaxed) + 1;
     let _ = std::thread::Builder::new()
-        .name("Azr-trim".into())
+        .name("FCMA-trim".into())
         .spawn(move || {
             std::thread::sleep(std::time::Duration::from_millis(ms));
             if TRIM_GEN.load(Ordering::Relaxed) == gen {

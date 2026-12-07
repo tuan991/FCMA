@@ -1,4 +1,4 @@
-use azr_core::netlist::{
+use fcma_core::netlist::{
     bt_addr_from_path, kind_from_appearance, kind_from_cod, merge_devices, Device,
 };
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -41,7 +41,7 @@ fn ids(selector: windows_core::Result<windows_core::HSTRING>) -> Vec<windows_cor
 }
 
 fn audio_filters() -> Vec<(u64, IKsControl)> {
-    let dbg = std::env::var_os("AZR_DEBUG_BTAUDIO").is_some();
+    let dbg = std::env::var_os("FCMA_DEBUG_BTAUDIO").is_some();
     let mut out: Vec<(u64, IKsControl)> = Vec::new();
     unsafe {
         let Ok(en) =
@@ -179,7 +179,7 @@ fn read() -> Vec<Device> {
 }
 
 fn fake(connected_headphone: bool) -> Vec<Device> {
-    use azr_core::netlist::DevKind;
+    use fcma_core::netlist::DevKind;
     let d = |n: &str, c: bool, k: DevKind, addr: u64, audio: bool| Device {
         name: n.into(),
         connected: c,
@@ -203,7 +203,7 @@ fn fake(connected_headphone: bool) -> Vec<Device> {
 pub fn spawn(notify: impl Fn() + Send + 'static) -> Watcher {
     let (tx, rx) = channel::<Cmd>();
     let (list_tx, list_rx) = channel::<Vec<Device>>();
-    let fake_mode = std::env::var_os("AZR_FAKE_WIFI").is_some();
+    let fake_mode = std::env::var_os("FCMA_FAKE_WIFI").is_some();
     std::thread::spawn(move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);

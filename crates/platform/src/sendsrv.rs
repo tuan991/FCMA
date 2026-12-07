@@ -1,4 +1,4 @@
-use azr_core::notch::send::{ascii_name, is_private, page, pct, token, url};
+use fcma_core::notch::send::{ascii_name, is_private, page, pct, token, url};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -261,7 +261,7 @@ fn start_with_ttl(
     if files.is_empty() {
         return Err("tidak ada berkas (folder belum didukung)".into());
     }
-    let ip = if std::env::var_os("AZR_SEND_LOOPBACK").is_some() {
+    let ip = if std::env::var_os("FCMA_SEND_LOOPBACK").is_some() {
         Ipv4Addr::LOCALHOST
     } else {
         lan_ip().ok_or("tidak tersambung ke jaringan lokal")?
@@ -343,9 +343,9 @@ mod tests {
 
     #[test]
     fn hardened_session_expires_and_listener_closes() {
-        let p = std::env::temp_dir().join(format!("Azr-expiry-{}.txt", std::process::id()));
+        let p = std::env::temp_dir().join(format!("FCMA-expiry-{}.txt", std::process::id()));
         std::fs::write(&p, b"test").unwrap();
-        std::env::set_var("AZR_SEND_LOOPBACK", "1");
+        std::env::set_var("FCMA_SEND_LOOPBACK", "1");
         let srv = start_with_ttl(
             &[p.to_string_lossy().to_string()],
             true,
@@ -368,7 +368,7 @@ mod tests {
     #[test]
     fn hardened_download_does_not_include_bytes_appended_after_share() {
         let srv = server("append");
-        let p = std::env::temp_dir().join(format!("azr-send-append-{}.txt", std::process::id()));
+        let p = std::env::temp_dir().join(format!("fcma-send-append-{}.txt", std::process::id()));
         use std::io::Write;
         std::fs::OpenOptions::new()
             .append(true)
@@ -389,8 +389,8 @@ mod tests {
     }
 
     fn server(tag: &str) -> Server {
-        std::env::set_var("AZR_SEND_LOOPBACK", "1");
-        let p = std::env::temp_dir().join(format!("azr-send-{tag}-{}.txt", std::process::id()));
+        std::env::set_var("FCMA_SEND_LOOPBACK", "1");
+        let p = std::env::temp_dir().join(format!("fcma-send-{tag}-{}.txt", std::process::id()));
         std::fs::write(&p, b"halo").unwrap();
         start(&[p.to_string_lossy().to_string()], true, || {}).unwrap()
     }

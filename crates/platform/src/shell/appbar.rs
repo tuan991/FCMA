@@ -30,7 +30,7 @@ fn reserve(
 ) -> Option<i32> {
     unsafe {
         let mut abd = data(hwnd);
-        abd.uCallbackMessage = RegisterWindowMessageW(w!("AzrAppBar"));
+        abd.uCallbackMessage = RegisterWindowMessageW(w!("FCMAAppBar"));
         if slot.load(Ordering::Relaxed) != hwnd.0 as isize {
             let _ = SHAppBarMessage(ABM_REMOVE, &mut abd);
             if SHAppBarMessage(ABM_NEW, &mut abd) == 0 {

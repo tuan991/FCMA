@@ -1,5 +1,5 @@
 use crate::paths;
-use azr_platform::shell::taskbar;
+use fcma_platform::shell::taskbar;
 use std::sync::atomic::{AtomicIsize, AtomicU32, Ordering};
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
@@ -35,7 +35,7 @@ static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
 pub fn create() -> windows::core::Result<HWND> {
     unsafe {
         let hi = GetModuleHandleW(None)?.into();
-        let class = w!("AzrMain");
+        let class = w!("FCMAMain");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: hi,
@@ -49,7 +49,7 @@ pub fn create() -> windows::core::Result<HWND> {
         let hwnd = CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             class,
-            w!("Azr"),
+            w!("FCMA"),
             WS_POPUP,
             0,
             0,
@@ -93,7 +93,7 @@ fn tray_data(hwnd: HWND) -> NOTIFYICONDATAW {
         hIcon: tray_icon(),
         ..Default::default()
     };
-    for (i, c) in "Azr".encode_utf16().enumerate() {
+    for (i, c) in "FCMA".encode_utf16().enumerate() {
         nid.szTip[i] = c;
     }
     nid
@@ -114,7 +114,7 @@ pub fn notify_update(version: &str) -> bool {
     let mut nid = tray_data(HWND(handle as *mut _));
     nid.uFlags = NIF_INFO;
     nid.dwInfoFlags = NIIF_INFO;
-    for (slot, c) in nid.szInfoTitle.iter_mut().zip("Azr".encode_utf16()) {
+    for (slot, c) in nid.szInfoTitle.iter_mut().zip("FCMA".encode_utf16()) {
         *slot = c;
     }
     let message = format!("{} ({version})", crate::prefs::tr("An update is available"));
@@ -135,7 +135,7 @@ pub static TAKEOVER_ALLOWED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
 pub fn apply_autostart() {
-    use azr_platform::startup;
+    use fcma_platform::startup;
     let want = crate::prefs::get().autostart;
     let Ok(exe) = std::env::current_exe() else {
         return;
@@ -146,19 +146,19 @@ pub fn apply_autostart() {
         (false, None) => return,
         _ => startup::set(want, &exe),
     };
-    azr_platform::log::line("startup", &format!("autostart={want} hasil={ok:?}"));
+    fcma_platform::log::line("startup", &format!("autostart={want} hasil={ok:?}"));
 }
 
 pub fn set_taskbar_hidden(on: bool) {
     if on {
         if let Err(e) = taskbar::hide(&paths::marker(), &paths::guard_exe()) {
-            azr_platform::log::line("taskbar", &format!("hide failed: {e}"));
+            fcma_platform::log::line("taskbar", &format!("hide failed: {e}"));
             let message = windows::core::HSTRING::from(format!(
                 "{}\n\n{e}",
-                crate::prefs::tr("Azr could not hide the Windows taskbar.")
+                crate::prefs::tr("FCMA could not hide the Windows taskbar.")
             ));
             unsafe {
-                let _ = MessageBoxW(None, &message, w!("Azr"), MB_OK | MB_ICONWARNING);
+                let _ = MessageBoxW(None, &message, w!("FCMA"), MB_OK | MB_ICONWARNING);
             }
         }
     } else {
@@ -170,7 +170,7 @@ pub fn set_taskbar_hidden(on: bool) {
 fn show_menu(hwnd: HWND) {
     unsafe {
         let Ok(menu) = CreatePopupMenu() else { return };
-        let _ = AppendMenuW(menu, MF_STRING, ID_QUIT, w!("Quit Azr"));
+        let _ = AppendMenuW(menu, MF_STRING, ID_QUIT, w!("Quit FCMA"));
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
         let _ = SetForegroundWindow(hwnd);
@@ -194,7 +194,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
         add_tray(hwnd);
         taskbar::reassert();
         crate::dock::request_appbar_resync();
-        azr_platform::log::line("shell", "TaskbarCreated");
+        fcma_platform::log::line("shell", "TaskbarCreated");
         return LRESULT(0);
     }
     match msg {
@@ -204,7 +204,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 let p = crate::prefs::get();
                 let want = p.takeover && p.dock_enabled;
                 if want != taskbar::is_hidden() {
-                    azr_platform::log::line("taskbar", &format!("pengaturan mode penuh → {want}"));
+                    fcma_platform::log::line("taskbar", &format!("pengaturan mode penuh → {want}"));
                     set_taskbar_hidden(want);
                 }
             }

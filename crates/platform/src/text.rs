@@ -25,7 +25,7 @@ pub fn text_face() -> &'static str {
 }
 
 fn supports_ui_text(face: &str) -> bool {
-    supports_glyphs(face, "Azr 019 Àăâđêôơưạảãấầẫễệổỗớờợựỵ")
+    supports_glyphs(face, "FCMA 019 Àăâđêôơưạảãấầẫễệổỗớờợựỵ")
 }
 
 fn supports_glyphs(face: &str, text: &str) -> bool {
@@ -428,7 +428,7 @@ mod tests {
 
     #[test]
     fn renderer_produces_visible_english_and_vietnamese_glyphs() {
-        let text = "Azr Display ắ ệ — 0123";
+        let text = "FCMA Display ắ ệ — 0123";
         let bmp = super::render(
             text,
             &super::Style {

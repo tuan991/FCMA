@@ -1,15 +1,15 @@
 use crate::dock::menu::{Item as MItem, Menu, MENU_CLOSE, MENU_PICK};
 use crate::popup::{pointer_work_area, Popup};
 use crate::{motion, paths, prefs, services};
-use azr_core::controls::{self, Category, Kind, Placed, Size};
-use azr_core::symbols::{self, Sym};
-use azr_platform::icons::Bitmap;
-use azr_platform::media::{self, ArtUpdate, Command};
-use azr_platform::radio::{self, Cmd as RadioCmd, Kind as RK};
-use azr_platform::text::{measure, render, render_icon, Style};
-use azr_platform::{audio, brightness, keys, launch};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassPanel, GlassParams, Tier};
+use fcma_core::controls::{self, Category, Kind, Placed, Size};
+use fcma_core::symbols::{self, Sym};
+use fcma_platform::icons::Bitmap;
+use fcma_platform::media::{self, ArtUpdate, Command};
+use fcma_platform::radio::{self, Cmd as RadioCmd, Kind as RK};
+use fcma_platform::text::{measure, render, render_icon, Style};
+use fcma_platform::{audio, brightness, keys, launch};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassPanel, GlassParams, Tier};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use windows::core::w;
@@ -173,8 +173,8 @@ struct Cc {
     edit: bool,
     panel: Option<Panel>,
     gallery: Option<Gallery>,
-    privacy: Vec<azr_platform::privacy::InUse>,
-    privacy_rx: Option<std::sync::mpsc::Receiver<Vec<azr_platform::privacy::InUse>>>,
+    privacy: Vec<fcma_platform::privacy::InUse>,
+    privacy_rx: Option<std::sync::mpsc::Receiver<Vec<fcma_platform::privacy::InUse>>>,
     radios: Option<radio::Radios>,
     wifi: Option<bool>,
     bt: Option<bool>,
@@ -210,7 +210,7 @@ fn layout_file() -> std::path::PathBuf {
 pub fn init(comp: &Compositor) -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrCcCtl");
+        let class = w!("FCMACcCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -220,7 +220,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-cc-ctl"),
+            w!("FCMA-cc-ctl"),
             WS_POPUP,
             0,
             0,
@@ -391,8 +391,8 @@ impl Cc {
             p.popup.raise();
         }
         self.start_intro();
-        if self.panel.is_some() && std::env::var_os("AZR_UI_TIMINGS").is_some() {
-            azr_platform::log::line(
+        if self.panel.is_some() && std::env::var_os("FCMA_UI_TIMINGS").is_some() {
+            fcma_platform::log::line(
                 "ui-timing",
                 &format!(
                     "quick-panel ready_ms={:.1}",
@@ -410,12 +410,12 @@ impl Cc {
         let ctl = self.ctl.0 as isize;
         let (tx, rx) = std::sync::mpsc::channel();
         if std::thread::Builder::new()
-            .name("Azr-panel-privacy".into())
+            .name("FCMA-panel-privacy".into())
             .spawn(move || {
                 let start = std::time::Instant::now();
-                let active = azr_platform::privacy::active();
-                if std::env::var_os("AZR_UI_TIMINGS").is_some() {
-                    azr_platform::log::line(
+                let active = fcma_platform::privacy::active();
+                if std::env::var_os("FCMA_UI_TIMINGS").is_some() {
+                    fcma_platform::log::line(
                         "ui-timing",
                         &format!(
                             "quick-panel privacy_worker_ms={:.1}",
@@ -469,7 +469,7 @@ impl Cc {
             return;
         }
         if let Some(panel) = &self.panel {
-            azr_platform::input::end_dismiss_for(panel.popup.hwnd.0 as isize, WM_CLOSE_CC);
+            fcma_platform::input::end_dismiss_for(panel.popup.hwnd.0 as isize, WM_CLOSE_CC);
         }
         self.intro_items.clear();
         self.edit = false;
@@ -526,14 +526,14 @@ impl Cc {
         self.edit = false;
         if let Some(p) = self.panel.take() {
             let h = p.popup.hwnd;
-            azr_platform::input::end_dismiss_for(h.0 as isize, WM_CLOSE_CC);
+            fcma_platform::input::end_dismiss_for(h.0 as isize, WM_CLOSE_CC);
             drop(p);
             unsafe {
                 let _ = DestroyWindow(h);
             }
             self.cache.clear();
             crate::widgets::set_control_center_area(None);
-            azr_platform::sys::trim_later(5000);
+            fcma_platform::sys::trim_later(5000);
         }
     }
 
@@ -772,13 +772,13 @@ impl Cc {
 
     fn is_on(&self, k: Kind) -> bool {
         match k {
-            Kind::BatterySaver => azr_platform::sys::battery_saver(),
+            Kind::BatterySaver => fcma_platform::sys::battery_saver(),
             Kind::Wifi => self.wifi == Some(true),
             Kind::Bluetooth => self.bt == Some(true),
             Kind::Stage => prefs::get().stage,
             Kind::DarkMode => {
                 prefs::look(prefs::Role::Dark).dark
-                    && prefs::get().theme == azr_core::settings::Theme::Dark
+                    && prefs::get().theme == fcma_core::settings::Theme::Dark
             }
             _ => false,
         }
@@ -800,13 +800,13 @@ impl Cc {
                 _ => "-".to_string(),
             },
             Kind::Hotspot | Kind::Share => prefs::tr("Open Settings").to_string(),
-            Kind::Battery => match azr_platform::sys::battery() {
+            Kind::Battery => match fcma_platform::sys::battery() {
                 Some((p, ch)) => format!("{p}%{}", if ch { " \u{26A1}" } else { "" }),
                 None => "-".to_string(),
             },
             Kind::BatterySaver => if self.energy_unavailable {
                 prefs::tr("Unavailable")
-            } else if azr_platform::sys::battery_saver() {
+            } else if fcma_platform::sys::battery_saver() {
                 on
             } else {
                 off
@@ -830,7 +830,7 @@ impl Cc {
                 let base = GlassParams::dark((10.0, 10.0), 0.0);
                 let Ok(mut popup) = Popup::new(
                     &self.comp,
-                    w!("AzrControlCenter"),
+                    w!("FCMAControlCenter"),
                     Some(panel_proc),
                     WINDOW_EX_STYLE(0),
                     base,
@@ -1037,9 +1037,9 @@ impl Cc {
             ghost: None,
         });
         if self.edit {
-            azr_platform::input::end_dismiss();
+            fcma_platform::input::end_dismiss();
         } else {
-            azr_platform::input::begin_dismiss(
+            fcma_platform::input::begin_dismiss(
                 (rect.0, rect.1, rect.0 + rect.2, rect.1 + rect.3),
                 hwnd.0 as isize,
                 WM_CLOSE_CC,
@@ -1050,7 +1050,7 @@ impl Cc {
     fn draw_chip(
         &mut self,
         content: &ContainerVisual,
-        inuse: &[azr_platform::privacy::InUse],
+        inuse: &[fcma_platform::privacy::InUse],
         pw: f32,
         dpi: f32,
         groups: &mut Vec<(ContainerVisual, Rect)>,
@@ -1765,7 +1765,7 @@ impl Cc {
                 },
             );
             let (bw, bh) = (grip_box.2.ceil() as u32, grip_box.3.ceil() as u32);
-            let data = azr_core::logo::render_grip(bw, bh, (gt, gt), grc, gt, 14.0, 76.0);
+            let data = fcma_core::logo::render_grip(bw, bh, (gt, gt), grc, gt, 14.0, 76.0);
             if let Some(Ok(sf)) = self
                 .gfx
                 .as_ref()
@@ -1779,7 +1779,7 @@ impl Cc {
 
     fn glass_ring(&self, c: &ContainerVisual, b: Rect, dpi: f32) {
         let n = b.2.round().max(4.0) as u32;
-        let data = azr_core::widgets::ring(n, 1.4 * dpi, 1.0, [255, 255, 255], [0, 0, 0, 0]);
+        let data = fcma_core::widgets::ring(n, 1.4 * dpi, 1.0, [255, 255, 255], [0, 0, 0, 0]);
         if let Some(Ok(sf)) = self.gfx.as_ref().map(|g| g.surface_from_bgra(n, n, &data)) {
             self.put(c, &sf, b.0, b.1, n as f32, n as f32, 0.6);
         }
@@ -2057,7 +2057,7 @@ impl Cc {
                 &self.comp,
                 hwnd,
                 dpi,
-                azr_platform::sys::screen_size(),
+                fcma_platform::sys::screen_size(),
                 Tier::Full,
             ) {
                 Ok(m) => self.menu = Some(m),
@@ -2384,10 +2384,10 @@ impl Cc {
             }
             Kind::DarkMode => {
                 prefs::update(|s| {
-                    s.theme = if s.theme == azr_core::settings::Theme::Dark {
-                        azr_core::settings::Theme::Light
+                    s.theme = if s.theme == fcma_core::settings::Theme::Dark {
+                        fcma_core::settings::Theme::Light
                     } else {
-                        azr_core::settings::Theme::Dark
+                        fcma_core::settings::Theme::Dark
                     }
                 });
                 self.build();
@@ -2411,7 +2411,7 @@ impl Cc {
                 self.energy_unavailable = false;
                 let control = self.ctl.0 as isize;
                 std::thread::spawn(move || {
-                    let result = azr_platform::shell::energy_saver::toggle();
+                    let result = fcma_platform::shell::energy_saver::toggle();
                     unsafe {
                         let _ = PostMessageW(
                             Some(HWND(control as *mut _)),
@@ -2524,7 +2524,7 @@ impl Cc {
         let look = prefs::look(prefs::Role::Dark);
         let Ok(mut popup) = Popup::new_with(
             &self.comp,
-            w!("AzrCcGallery"),
+            w!("FCMACcGallery"),
             Some(gallery_proc),
             WINDOW_EX_STYLE(0),
             prefs::apply(base, &look),
@@ -3010,7 +3010,7 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                 2 => "off",
                 _ => "unavailable",
             };
-            azr_platform::log::line("battery-saver", status);
+            fcma_platform::log::line("battery-saver", status);
             LRESULT(0)
         }
 
@@ -3400,7 +3400,7 @@ unsafe extern "system" fn gallery_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPA
 #[cfg(test)]
 mod placement_tests {
     use super::{gallery_rect, panel_scale, sound_tile_opens_mixer};
-    use azr_core::controls::Kind;
+    use fcma_core::controls::Kind;
     use windows::Win32::Foundation::RECT;
 
     #[test]

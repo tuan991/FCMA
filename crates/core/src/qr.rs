@@ -471,12 +471,12 @@ mod tests {
     #[test]
     #[ignore]
     fn dump_for_decoder() {
-        let Ok(dir) = std::env::var("AZR_QR_DUMP") else {
+        let Ok(dir) = std::env::var("FCMA_QR_DUMP") else {
             return;
         };
         let samples = [
             "http://192.168.1.23:54321/0123456789abcdef0123/",
-            "Azr",
+            "FCMA",
             "http://10.0.0.5:61234/ffffffffffffffffffff/",
             &"x".repeat(200),
         ];
@@ -493,7 +493,7 @@ mod tests {
 
     #[test]
     fn render_is_sharp_and_square() {
-        let m = encode("Azr").unwrap();
+        let m = encode("FCMA").unwrap();
         let n = 100;
         let b = render(&m, n, 2);
         assert_eq!(b.len(), (n * n * 4) as usize);

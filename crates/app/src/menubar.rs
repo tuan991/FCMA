@@ -1,13 +1,13 @@
 use crate::dock::menu::{Card, Item, Menu, MENU_CLOSE, MENU_PICK};
 use crate::popup::Popup;
 use crate::{prefs, services};
-use azr_core::menubar::{self as lay, Gap, Item as LItem, Placed};
-use azr_platform::icons::Bitmap;
-use azr_platform::text::{measure, render, render_icon, Style};
-use azr_platform::wins::{enumerate, focus, tracker};
-use azr_platform::{keys, launch, log, radio, shell, sys, time};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::Tier;
+use fcma_core::menubar::{self as lay, Gap, Item as LItem, Placed};
+use fcma_platform::icons::Bitmap;
+use fcma_platform::text::{measure, render, render_icon, Style};
+use fcma_platform::wins::{enumerate, focus, tracker};
+use fcma_platform::{keys, launch, log, radio, shell, sys, time};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::Tier;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use windows::core::w;
@@ -93,10 +93,10 @@ struct Bar {
     radios: Option<radio::Radios>,
     dark_text: bool,
     shadow: bool,
-    native: Vec<azr_platform::menus::Top>,
+    native: Vec<fcma_platform::menus::Top>,
     native_hwnd: isize,
     fullscreen: bool,
-    tray_list: Vec<azr_platform::tray::TrayApp>,
+    tray_list: Vec<fcma_platform::tray::TrayApp>,
     tray_icons: HashMap<String, Option<Bitmap>>,
     tray_context: Option<usize>,
     battery: Option<sys::BatteryStatus>,
@@ -104,9 +104,9 @@ struct Bar {
     input_labels: Vec<(Option<char>, ContainerVisual)>,
     input_seen: Option<std::time::Instant>,
     input_toggle_pending: bool,
-    input_utility: Option<azr_platform::tray::TrayApp>,
+    input_utility: Option<fcma_platform::tray::TrayApp>,
     input_reply:
-        Option<std::sync::mpsc::Receiver<Option<(azr_platform::tray::TrayApp, Option<char>)>>>,
+        Option<std::sync::mpsc::Receiver<Option<(fcma_platform::tray::TrayApp, Option<char>)>>>,
     input_switch_reply: Option<std::sync::mpsc::Receiver<Option<char>>>,
 }
 
@@ -191,7 +191,7 @@ fn window_event(ev: u32, hwnd: isize) {
 pub fn init(comp: &Compositor) -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrBarCtl");
+        let class = w!("FCMABarCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -201,7 +201,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-bar-ctl"),
+            w!("FCMA-bar-ctl"),
             WS_POPUP,
             0,
             0,
@@ -312,12 +312,12 @@ fn create(comp: &Compositor) -> windows_core::Result<Box<Bar>> {
     let display = crate::display::selected();
     let screen = display.size();
     let glass = prefs::apply(
-        azr_ui::glass::GlassParams::dark((10.0, 10.0), 0.0),
+        fcma_ui::glass::GlassParams::dark((10.0, 10.0), 0.0),
         &prefs::bar_look(),
     );
     let mut popup = Popup::new(
         comp,
-        w!("AzrMenuBar"),
+        w!("FCMAMenuBar"),
         Some(bar_proc),
         WINDOW_EX_STYLE(0),
         glass,
@@ -368,7 +368,7 @@ fn create(comp: &Compositor) -> windows_core::Result<Box<Bar>> {
     let radios = radio::spawn(move || unsafe {
         let _ = PostMessageW(Some(HWND(hw as *mut _)), WM_APP + 22, WPARAM(0), LPARAM(0));
     });
-    if let Ok(v) = std::env::var("AZR_TEST_NETMENU") {
+    if let Ok(v) = std::env::var("FCMA_TEST_NETMENU") {
         std::thread::spawn(move || {
             std::thread::sleep(std::time::Duration::from_millis(2500));
             let code = match v.as_str() {
@@ -422,7 +422,7 @@ fn create(comp: &Compositor) -> windows_core::Result<Box<Bar>> {
         hover: None,
         tracking: false,
         wifi: None,
-        wifi_bars: azr_platform::wifi::link().map(|l| l.1),
+        wifi_bars: fcma_platform::wifi::link().map(|l| l.1),
         bt: None,
         radios: Some(radios),
         dark_text: false,
@@ -497,7 +497,7 @@ impl Bar {
     }
 
     fn apply_bg(&mut self) {
-        use azr_core::settings::BarStyle;
+        use fcma_core::settings::BarStyle;
         let p = prefs::get();
         let d = self.dpi;
         let flat = if p.menubar_glass && !p.menubar_material {
@@ -510,7 +510,8 @@ impl Bar {
         };
         if p.menubar_material {
             let look = prefs::look(prefs::Role::Themed);
-            let base = azr_ui::glass::GlassParams::dark((self.screen.0 as f32, self.h as f32), 0.0);
+            let base =
+                fcma_ui::glass::GlassParams::dark((self.screen.0 as f32, self.h as f32), 0.0);
             let mut gp = prefs::apply(base, &look);
             gp.rim.A = 0;
             gp.highlight = 0.0;
@@ -622,7 +623,7 @@ impl Bar {
     }
 
     fn update_text_color(&mut self) -> bool {
-        use azr_core::settings::BarStyle;
+        use fcma_core::settings::BarStyle;
         let before = self.dark_text;
         let p = prefs::get();
         self.dark_text = if p.menubar_material {
@@ -678,8 +679,8 @@ impl Bar {
         if self.fullscreen || self.open.is_some() || fg == self.native_hwnd {
             return false;
         }
-        let native = azr_platform::menus::read(fg).unwrap_or_default();
-        let titles = |v: &Vec<azr_platform::menus::Top>| {
+        let native = fcma_platform::menus::read(fg).unwrap_or_default();
+        let titles = |v: &Vec<fcma_platform::menus::Top>| {
             v.iter().map(|t| t.title.clone()).collect::<Vec<_>>()
         };
         if titles(&native) != titles(&self.native) {
@@ -695,7 +696,7 @@ impl Bar {
                 if !w.name.is_empty() {
                     w.name.clone()
                 } else {
-                    azr_core::dock::items::name_from_path(&w.path)
+                    fcma_core::dock::items::name_from_path(&w.path)
                 }
             })
             .filter(|n| !n.is_empty());
@@ -835,7 +836,7 @@ impl Bar {
 
     fn app_label(&self) -> String {
         if self.app.is_empty() {
-            "Azr".to_string()
+            "FCMA".to_string()
         } else {
             self.app.clone()
         }
@@ -844,11 +845,11 @@ impl Bar {
     fn clock_text(&self) -> String {
         let n = time::local_now();
         let lang = prefs::get().lang;
-        let wd = azr_core::island::calendar::weekday(n.year, n.month, n.day) as usize;
-        let days = azr_core::i18n::weekday_labels(
+        let wd = fcma_core::island::calendar::weekday(n.year, n.month, n.day) as usize;
+        let days = fcma_core::i18n::weekday_labels(
             lang,
             false,
-            azr_core::island::calendar::weekday_labels(false),
+            fcma_core::island::calendar::weekday_labels(false),
         );
         let months_en = [
             "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -857,8 +858,8 @@ impl Bar {
             "Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12",
         ];
         let mon = match lang {
-            azr_core::i18n::Lang::En => months_en[(n.month - 1) as usize % 12],
-            azr_core::i18n::Lang::Vi => months_vi[(n.month - 1) as usize % 12],
+            fcma_core::i18n::Lang::En => months_en[(n.month - 1) as usize % 12],
+            fcma_core::i18n::Lang::Vi => months_vi[(n.month - 1) as usize % 12],
         };
         let time = if prefs::get().clock_24h {
             format!("{:02}:{:02}", n.hour, n.minute)
@@ -870,8 +871,8 @@ impl Bar {
             format!("{h12}:{:02} {ap}", n.minute)
         };
         match lang {
-            azr_core::i18n::Lang::En => format!("{} {} {}  {}", days[wd % 7], mon, n.day, time),
-            azr_core::i18n::Lang::Vi => format!("{} {} {}  {}", days[wd % 7], n.day, mon, time),
+            fcma_core::i18n::Lang::En => format!("{} {} {}  {}", days[wd % 7], mon, n.day, time),
+            fcma_core::i18n::Lang::Vi => format!("{} {} {}  {}", days[wd % 7], n.day, mon, time),
         }
     }
 
@@ -940,7 +941,7 @@ impl Bar {
         let bmp = render(text, &style, tw + 2, th)?;
         let data = recolor(&bmp, rgb);
         let (data, w, h) = if crop_ink {
-            azr_core::symbols::crop_ink(&data, bmp.w, bmp.h)?
+            fcma_core::symbols::crop_ink(&data, bmp.w, bmp.h)?
         } else {
             (data, bmp.w, bmp.h)
         };
@@ -953,13 +954,13 @@ impl Bar {
         Some(v)
     }
 
-    fn draw_sym(&mut self, sym: azr_core::symbols::Sym, cx: f32, size: f32, op: f32) {
+    fn draw_sym(&mut self, sym: fcma_core::symbols::Sym, cx: f32, size: f32, op: f32) {
         self.draw_colored_sym(sym, cx, size, op, self.fg());
     }
 
     fn draw_colored_sym(
         &mut self,
-        sym: azr_core::symbols::Sym,
+        sym: fcma_core::symbols::Sym,
         cx: f32,
         size: f32,
         op: f32,
@@ -970,7 +971,7 @@ impl Bar {
         let (surf, w, h) = match self.cache.get(&key).cloned() {
             Some(v) => v,
             None => {
-                let data = azr_core::symbols::render(sym, n, rgb);
+                let data = fcma_core::symbols::render(sym, n, rgb);
                 let Ok(s) = self.gfx.surface_from_bgra(n, n, &data) else {
                     return;
                 };
@@ -992,7 +993,7 @@ impl Bar {
     }
 
     fn draw_glyph(&mut self, glyph: &str, cx: f32, size: f32, op: f32) {
-        if let Some(sym) = azr_core::symbols::for_glyph(glyph) {
+        if let Some(sym) = fcma_core::symbols::for_glyph(glyph) {
             self.draw_sym(sym, cx, size, op);
             return;
         }
@@ -1076,9 +1077,9 @@ impl Bar {
                         size,
                         size,
                         if mode == 0 {
-                            azr_core::logo::render_badge(size, rgb)
+                            fcma_core::logo::render_badge(size, rgb)
                         } else {
-                            azr_core::logo::render(size, rgb)
+                            fcma_core::logo::render(size, rgb)
                         },
                     ),
                 };
@@ -1164,13 +1165,13 @@ impl Bar {
         let level = if self.wifi == Some(false) {
             0
         } else {
-            azr_core::logo::wifi_level(self.wifi_bars)
+            fcma_core::logo::wifi_level(self.wifi_bars)
         };
         let key = format!("wifi|{n}|{level}|{rgb:?}");
         let (surf, sw, sh) = match self.cache.get(&key).cloned() {
             Some(v) => v,
             None => {
-                let data = azr_core::logo::render_wifi(n, level, rgb, 0.32);
+                let data = fcma_core::logo::render_wifi(n, level, rgb, 0.32);
                 let Ok(s) = self.gfx.surface_from_bgra(n, n, &data) else {
                     return;
                 };
@@ -1193,7 +1194,7 @@ impl Bar {
     }
 
     fn draw_battery(&mut self, x: f32, w: f32) {
-        use azr_core::symbols::Sym;
+        use fcma_core::symbols::Sym;
         use sys::BatteryPower;
         let Some(status) = self.battery else {
             return;
@@ -1222,7 +1223,7 @@ impl Bar {
         let (surf, sw, sh) = match self.cache.get(&key).cloned() {
             Some(v) => v,
             None => {
-                let mut data = azr_core::logo::render_battery_pill(bw, bh, pct, rim, fill, inside);
+                let mut data = fcma_core::logo::render_battery_pill(bw, bh, pct, rim, fill, inside);
                 if inside {
                     let style = Style {
                         px: (9.5 * d).round() as i32,
@@ -1311,9 +1312,9 @@ impl Bar {
                 DESKTOP => self.draw_glyph("\u{E7F4}", cx, 13.0, 0.95),
                 TRAY => self.draw_sym(
                     if self.open == Some(TRAY) {
-                        azr_core::symbols::Sym::ChevronUp
+                        fcma_core::symbols::Sym::ChevronUp
                     } else {
-                        azr_core::symbols::Sym::ChevronDown
+                        fcma_core::symbols::Sym::ChevronDown
                     },
                     cx,
                     13.0,
@@ -1439,7 +1440,7 @@ impl Bar {
         self.input_switch_reply = Some(reply);
         self.input_toggle_pending = true;
         std::thread::spawn(move || {
-            let mode = if azr_platform::tray::switch_evkey_mode(&app) {
+            let mode = if fcma_platform::tray::switch_evkey_mode(&app) {
                 (0..8).find_map(|_| {
                     std::thread::sleep(std::time::Duration::from_millis(75));
                     keys::input_utility_mode(&app).filter(|&mode| Some(mode) != before)
@@ -1746,7 +1747,7 @@ impl Bar {
             for app in &self.tray_list {
                 self.tray_icons
                     .entry(app.path.clone())
-                    .or_insert_with(|| azr_platform::icons::load(&app.path, 24));
+                    .or_insert_with(|| fcma_platform::icons::load(&app.path, 24));
             }
         }
         let items = self.menu_items(id);
@@ -1804,7 +1805,7 @@ impl Bar {
         items
             .into_iter()
             .map(|it| {
-                let s = azr_core::symbols::for_command(it.id);
+                let s = fcma_core::symbols::for_command(it.id);
                 it.with_sym(s)
             })
             .collect()
@@ -1817,7 +1818,7 @@ impl Bar {
         };
         if (NATIVE0..NATIVE0 + 20).contains(&id) {
             let tops =
-                azr_platform::menus::read(self.native_hwnd).unwrap_or_else(|| self.native.clone());
+                fcma_platform::menus::read(self.native_hwnd).unwrap_or_else(|| self.native.clone());
             let Some(top) = tops.get((id - NATIVE0) as usize) else {
                 return vec![];
             };
@@ -1859,7 +1860,7 @@ impl Bar {
                     Some(false) => prefs::tr("Off").to_string(),
                     None => "-".to_string(),
                 };
-                let vol = azr_platform::audio::latest();
+                let vol = fcma_platform::audio::latest();
                 let vtxt = if vol.available {
                     format!(
                         "{} {}%{}",
@@ -1874,7 +1875,7 @@ impl Bar {
                 } else {
                     prefs::tr("Volume").to_string()
                 };
-                let btxt = match azr_platform::brightness::latest() {
+                let btxt = match fcma_platform::brightness::latest() {
                     Some(v) => format!("{} {}%", prefs::tr("Brightness"), v),
                     None => prefs::tr("Brightness").to_string(),
                 };
@@ -1891,12 +1892,12 @@ impl Bar {
                     Item::action(
                         805,
                         &prefs::tr("Brighter"),
-                        azr_platform::brightness::latest().is_some(),
+                        fcma_platform::brightness::latest().is_some(),
                     ),
                     Item::action(
                         806,
                         &prefs::tr("Dimmer"),
-                        azr_platform::brightness::latest().is_some(),
+                        fcma_platform::brightness::latest().is_some(),
                     ),
                     Item::separator(),
                     a(
@@ -1908,12 +1909,12 @@ impl Bar {
                         ),
                     ),
                     a(808, &prefs::tr("Overview")).with_accel(
-                        &crate::shortcuts::active_label(azr_core::shortcuts::Command::Overview)
+                        &crate::shortcuts::active_label(fcma_core::shortcuts::Command::Overview)
                             .unwrap_or_default(),
                     ),
                     a(809, &prefs::tr("Apps")).with_accel(&crate::launchpad::shortcut_label()),
                     Item::separator(),
-                    a(810, &prefs::tr("Azr Settings…")),
+                    a(810, &prefs::tr("FCMA Settings…")),
                     a(811, &prefs::tr("System Settings…")),
                 ]
             }
@@ -1923,14 +1924,14 @@ impl Bar {
                 a(101, &prefs::tr("System Settings…")),
                 a(102, &prefs::tr("Microsoft Store…")),
                 Item::separator(),
-                a(103, &prefs::tr("Azr Settings…")),
+                a(103, &prefs::tr("FCMA Settings…")),
                 a(105, &prefs::tr("Apps")).with_accel(&crate::launchpad::shortcut_label()),
                 a(106, &prefs::tr("Overview")).with_accel(
-                    &crate::shortcuts::active_label(azr_core::shortcuts::Command::Overview)
+                    &crate::shortcuts::active_label(fcma_core::shortcuts::Command::Overview)
                         .unwrap_or_default(),
                 ),
                 a(108, &prefs::tr("Open Task Manager")),
-                a(104, &prefs::tr("Force Quit Azr")),
+                a(104, &prefs::tr("Force Quit FCMA")),
                 Item::separator(),
                 a(110, &prefs::tr("Sleep")),
                 a(111, &prefs::tr("Restart…")),
@@ -1983,7 +1984,7 @@ impl Bar {
                 a(601, &prefs::tr("Maximize / Restore")),
                 a(303, &prefs::tr("Close Window")).with_accel("Alt+F4"),
             ],
-            M_HELP => vec![a(700, &prefs::tr("Azr Help and Feedback"))],
+            M_HELP => vec![a(700, &prefs::tr("FCMA Help and Feedback"))],
             TRAY => {
                 let mut items = Vec::new();
                 if self.tray_list.is_empty() {
@@ -1997,7 +1998,7 @@ impl Bar {
                         item = if let Some(icon) = icon {
                             item.with_icon(Some(icon))
                         } else {
-                            item.with_sym(Some(azr_core::symbols::Sym::Grid))
+                            item.with_sym(Some(fcma_core::symbols::Sym::Grid))
                         };
                         items.push(item);
                     }
@@ -2018,19 +2019,19 @@ impl Bar {
         let title = if let Some(icon) = icon {
             title.with_icon(Some(icon))
         } else {
-            title.with_sym(Some(azr_core::symbols::Sym::Grid))
+            title.with_sym(Some(fcma_core::symbols::Sym::Grid))
         };
         let items = vec![
             title,
             Item::separator(),
             Item::action(TRAY_CONTEXT_OPEN, &prefs::tr("Open"), true)
-                .with_sym(Some(azr_core::symbols::Sym::ChevronRight)),
+                .with_sym(Some(fcma_core::symbols::Sym::ChevronRight)),
             Item::action(
                 TRAY_CONTEXT_CLOSE,
                 &prefs::tr("Close"),
                 crate::trayapps::close_window(app).is_some(),
             )
-            .with_sym(Some(azr_core::symbols::Sym::XCircle)),
+            .with_sym(Some(fcma_core::symbols::Sym::XCircle)),
         ];
         let mut point = windows::Win32::Foundation::POINT::default();
         unsafe {
@@ -2118,7 +2119,7 @@ impl Bar {
             };
             if cmd >= NATIVE_CMD {
                 if hwnd == self.native_hwnd {
-                    azr_platform::menus::invoke(hwnd, (cmd - NATIVE_CMD) as u32);
+                    fcma_platform::menus::invoke(hwnd, (cmd - NATIVE_CMD) as u32);
                 }
                 return;
             }
@@ -2162,22 +2163,22 @@ impl Bar {
             800 | 801 => {
                 if let Some(rd) = &self.radios {
                     let (k, cur) = if cmd == 800 {
-                        (azr_platform::radio::Kind::Wifi, self.wifi)
+                        (fcma_platform::radio::Kind::Wifi, self.wifi)
                     } else {
-                        (azr_platform::radio::Kind::Bluetooth, self.bt)
+                        (fcma_platform::radio::Kind::Bluetooth, self.bt)
                     };
                     let _ = rd
                         .commands
-                        .send(azr_platform::radio::Cmd::Set(k, !cur.unwrap_or(false)));
+                        .send(fcma_platform::radio::Cmd::Set(k, !cur.unwrap_or(false)));
                 }
             }
             802 | 803 => {
-                let v = azr_platform::audio::latest().level;
+                let v = fcma_platform::audio::latest().level;
                 services::set_volume((v + if cmd == 802 { 0.1 } else { -0.1 }).clamp(0.0, 1.0));
             }
             804 => services::toggle_mute(),
             805 | 806 => {
-                if let Some(v) = azr_platform::brightness::latest() {
+                if let Some(v) = fcma_platform::brightness::latest() {
                     services::set_brightness(
                         (v as f32 / 100.0 + if cmd == 805 { 0.1 } else { -0.1 }).clamp(0.0, 1.0),
                     );
@@ -2208,7 +2209,7 @@ impl Bar {
             501 => keys::chord(&[keys::CTRL, 0xBB]),
             502 => keys::chord(&[keys::CTRL, 0xBD]),
             503 => keys::chord(&[keys::CTRL, 0x30]),
-            700 => launch::open("https://github.com/Ericismee/Azr/issues/4"),
+            700 => launch::open("https://github.com/tuan991/FCMA/issues/4"),
             _ => {}
         }
     }
@@ -2515,7 +2516,7 @@ unsafe extern "system" fn bar_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
         }
         WM_TIMER if wp.0 == T_SIG => {
             with_bar(|b| {
-                let v = azr_platform::wifi::link().map(|l| l.1);
+                let v = fcma_platform::wifi::link().map(|l| l.1);
                 if v != b.wifi_bars {
                     b.wifi_bars = v;
                     b.render();
@@ -2567,7 +2568,7 @@ unsafe extern "system" fn bar_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                 if mode.is_some() && b.update_input_mode(mode) {
                     b.update_input_label();
                 }
-                azr_platform::log::line(
+                fcma_platform::log::line(
                     "input-mode",
                     match mode {
                         Some('E') => "E",
@@ -2602,7 +2603,7 @@ unsafe extern "system" fn bar_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
     }
 }
 
-fn knock_out(data: &mut [u8], w: u32, h: u32, text: &azr_platform::icons::Bitmap) {
+fn knock_out(data: &mut [u8], w: u32, h: u32, text: &fcma_platform::icons::Bitmap) {
     let (tw, th) = (text.w as usize, text.h as usize);
     let (mut x0, mut y0, mut x1, mut y1) = (tw, th, 0usize, 0usize);
     for y in 0..th {

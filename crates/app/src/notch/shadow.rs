@@ -1,7 +1,7 @@
 use super::spring;
-use azr_core::notch::shade;
-use azr_ui::gfx::Gfx;
-use azr_ui::host::Surface;
+use fcma_core::notch::shade;
+use fcma_ui::gfx::Gfx;
+use fcma_ui::host::Surface;
 use std::collections::HashMap;
 use windows::core::w;
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
@@ -38,7 +38,7 @@ impl Shadow {
     pub fn new(comp: &Compositor, size: (i32, i32), pad: f32) -> windows_core::Result<Shadow> {
         unsafe {
             let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-            let class = w!("AzrNotchShadow");
+            let class = w!("FCMANotchShadow");
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(proc),
                 hInstance: hi,
@@ -53,7 +53,7 @@ impl Shadow {
                     | WS_EX_TRANSPARENT
                     | WS_EX_LAYERED,
                 class,
-                w!("Azr-notch-shadow"),
+                w!("FCMA-notch-shadow"),
                 WS_POPUP,
                 0,
                 0,
@@ -70,7 +70,7 @@ impl Shadow {
                 255,
                 LWA_ALPHA,
             );
-            let surface = azr_ui::host::attach(comp, hwnd, (size.0 as f32, size.1 as f32))?;
+            let surface = fcma_ui::host::attach(comp, hwnd, (size.0 as f32, size.1 as f32))?;
             let stage = comp.CreateContainerVisual()?;
             surface.root.Children()?.InsertAtTop(&stage)?;
             let sprite = comp.CreateSpriteVisual()?;

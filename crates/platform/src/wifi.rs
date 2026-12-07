@@ -49,7 +49,7 @@ pub fn ssid() -> Option<String> {
     }
 }
 
-use azr_core::netlist::{merge, Network};
+use fcma_core::netlist::{merge, Network};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -255,7 +255,7 @@ fn fake() -> Scan {
 pub fn spawn(notify: impl Fn() + Send + 'static) -> Scanner {
     let (cmd_tx, cmd_rx) = channel::<Cmd>();
     let (res_tx, res_rx) = channel::<Scan>();
-    let fake_mode = std::env::var_os("AZR_FAKE_WIFI").is_some();
+    let fake_mode = std::env::var_os("FCMA_FAKE_WIFI").is_some();
     std::thread::spawn(move || {
         let mut h = HANDLE::default();
         let mut ver = 0u32;

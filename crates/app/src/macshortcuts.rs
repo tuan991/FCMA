@@ -1,7 +1,7 @@
 use crate::prefs;
-use azr_core::dock::ring::{next_in_ring, prev_in_ring};
-use azr_platform::log;
-use azr_platform::wins::{enumerate, focus};
+use fcma_core::dock::ring::{next_in_ring, prev_in_ring};
+use fcma_platform::log;
+use fcma_platform::wins::{enumerate, focus};
 use windows::core::w;
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -17,7 +17,7 @@ const ID_QUIT: i32 = 0xAB24;
 static CTL: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
 static REGISTERED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-fn exe_of(wins: &[azr_core::dock::items::Win], hwnd: isize) -> Option<String> {
+fn exe_of(wins: &[fcma_core::dock::items::Win], hwnd: isize) -> Option<String> {
     wins.iter()
         .find(|w| w.hwnd == hwnd)
         .map(|w| w.path.to_lowercase())
@@ -132,7 +132,7 @@ fn register(hwnd: HWND) {
 pub fn init() -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrMacKeys");
+        let class = w!("FCMAMacKeys");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: hi,
@@ -142,7 +142,7 @@ pub fn init() -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-mackeys"),
+            w!("FCMA-mackeys"),
             WS_POPUP,
             0,
             0,

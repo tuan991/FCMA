@@ -152,7 +152,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
 pub fn init() -> windows_core::Result<()> {
     unsafe {
         let hi = GetModuleHandleW(None)?.into();
-        let class = w!("AzrClipboard");
+        let class = w!("FCMAClipboard");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: hi,
@@ -162,7 +162,7 @@ pub fn init() -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-clip"),
+            w!("FCMA-clip"),
             WS_POPUP,
             0,
             0,
@@ -288,7 +288,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "menimpa papan klip sistem; jalankan manual: cargo test -p azr-platform clipboard -- --ignored"]
+    #[ignore = "menimpa papan klip sistem; jalankan manual: cargo test -p fcma-platform clipboard -- --ignored"]
     fn papan_klip_asli_menghormati_can_include() {
         unsafe {
             let lama = read_text(HWND::default());

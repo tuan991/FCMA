@@ -1,17 +1,18 @@
 ﻿[package]
-name = "azr-app"
+name = "fcma-app"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "azr"
+name = "fcma"
 path = "src/main.rs"
 
 [dependencies]
-azr-core.workspace = true
-azr-platform.workspace = true
-azr-ui.workspace = true
+fcma-core.workspace = true
+fcma-platform.workspace = true
+fcma-ui.workspace = true
 windows-core.workspace = true
 windows-numerics.workspace = true
 

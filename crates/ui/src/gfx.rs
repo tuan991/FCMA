@@ -35,7 +35,10 @@ impl Gfx {
     }
 
     pub fn new(comp: &Compositor) -> Result<Gfx> {
-        Self::with_hardware(comp, std::env::var_os("AZR_GFX").is_some_and(|v| v == "hw"))
+        Self::with_hardware(
+            comp,
+            std::env::var_os("FCMA_GFX").is_some_and(|v| v == "hw"),
+        )
     }
 
     pub fn new_hardware(comp: &Compositor) -> Result<Gfx> {

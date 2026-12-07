@@ -29,7 +29,7 @@ pub fn init() -> windows_core::Result<()> {
     unsafe {
         let module = GetModuleHandleW(None)?;
         let instance = HINSTANCE(module.0);
-        let class = w!("AzrSwitcherCtl");
+        let class = w!("FCMASwitcherCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: instance,
@@ -39,7 +39,7 @@ pub fn init() -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-switcher"),
+            w!("FCMA-switcher"),
             WS_POPUP,
             0,
             0,
@@ -103,7 +103,7 @@ unsafe extern "system" fn key_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT
             let _ = PostMessageW(Some(target), WM_TASK_MANAGER, WPARAM(0), LPARAM(0));
         }
 
-        // Alt+Esc belongs to Windows except while Azr owns a window switch.
+        // Alt+Esc belongs to Windows except while FCMA owns a window switch.
         if down && vk == VK_ESCAPE.0 && ALT_SWITCHING.swap(false, Ordering::Relaxed) {
             let _ = PostMessageW(Some(target), WM_OVERVIEW_CANCEL, WPARAM(0), LPARAM(0));
             return LRESULT(1);
@@ -164,7 +164,7 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
         }
         WM_TIMER if wp.0 == T_TASK_MANAGER => {
             let _ = KillTimer(Some(hwnd), T_TASK_MANAGER);
-            azr_platform::launch::reveal_task_manager();
+            fcma_platform::launch::reveal_task_manager();
         }
         _ => return DefWindowProcW(hwnd, msg, wp, lp),
     }

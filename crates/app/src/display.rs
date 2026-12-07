@@ -142,7 +142,7 @@ pub fn selected() -> Display {
         .or_else(|| monitors.first())
         .copied()
         .unwrap_or_else(|| {
-            let (right, bottom) = azr_platform::sys::screen_size();
+            let (right, bottom) = fcma_platform::sys::screen_size();
             Display {
                 id: 0,
                 bounds: RECT {

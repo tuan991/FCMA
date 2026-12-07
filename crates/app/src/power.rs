@@ -1,8 +1,8 @@
 use crate::notch::draw::{Anchor, Painter};
 use crate::popup::{work_area_at, Popup};
 use crate::prefs::{self, Role};
-use azr_core::symbols::Sym;
-use azr_ui::gfx::Gfx;
+use fcma_core::symbols::Sym;
+use fcma_ui::gfx::Gfx;
 use std::cell::RefCell;
 use windows::core::{w, Error, Result, HRESULT, HSTRING};
 use windows::Win32::Foundation::{
@@ -136,7 +136,7 @@ fn use_windows_sleep_dialog(modern_standby: bool, error: Option<HRESULT>) -> boo
 }
 
 fn show_windows_sleep_dialog() -> Result<()> {
-    azr_platform::log::line("power", "Sleep: opening the Windows power dialog");
+    fcma_platform::log::line("power", "Sleep: opening the Windows power dialog");
     unsafe {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         let result = CoCreateInstance::<_, IShellDispatch>(&Shell, None, CLSCTX_ALL)
@@ -364,7 +364,7 @@ fn show(comp: &Compositor, action: Action) -> Result<()> {
     let paint = Painter::new(comp.clone(), Gfx::shared(comp)?, dpi);
     let popup = Popup::new_with(
         comp,
-        w!("AzrPowerDialog"),
+        w!("FCMAPowerDialog"),
         Some(proc),
         WINDOW_EX_STYLE(0),
         prefs::glass((w as f32, h as f32), 25.0 * dpi, Role::Themed),
@@ -396,14 +396,14 @@ fn show(comp: &Compositor, action: Action) -> Result<()> {
 pub fn request(comp: &Compositor, action: Action) {
     if action.needs_confirmation(prefs::get().quick_power_actions) {
         if let Err(err) = show(comp, action) {
-            azr_platform::log::line("power", &format!("Could not open confirmation: {err}"));
+            fcma_platform::log::line("power", &format!("Could not open confirmation: {err}"));
             let (title, _, _) = action.labels();
             let title = HSTRING::from(prefs::tr(title));
             std::thread::spawn(move || unsafe {
                 if MessageBoxW(
                     None,
                     &title,
-                    w!("Azr"),
+                    w!("FCMA"),
                     MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION | MB_TOPMOST,
                 ) == IDYES
                 {
@@ -420,9 +420,9 @@ fn run(action: Action) {
     let message = HSTRING::from(prefs::tr("Windows could not complete this power action."));
     std::thread::spawn(move || {
         if let Err(err) = action.execute() {
-            azr_platform::log::line("power", &format!("{action:?}: {err}"));
+            fcma_platform::log::line("power", &format!("{action:?}: {err}"));
             unsafe {
-                MessageBoxW(None, &message, w!("Azr"), MB_ICONERROR | MB_TOPMOST);
+                MessageBoxW(None, &message, w!("FCMA"), MB_ICONERROR | MB_TOPMOST);
             }
         }
     });

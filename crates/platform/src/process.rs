@@ -76,8 +76,8 @@ pub fn force_quit_supported_image(image: &str) -> bool {
         .to_ascii_lowercase();
     !matches!(
         name.as_str(),
-        "azr.exe"
-            | "azr-guard.exe"
+        "fcma.exe"
+            | "fcma-guard.exe"
             | "explorer.exe"
             | "applicationframehost.exe"
             | "runtimebroker.exe"
@@ -96,7 +96,7 @@ pub fn force_quit_supported_image(image: &str) -> bool {
 /// Terminates only processes that own the selected windows and match the
 /// selected Dock app's executable. Validation and termination share a handle.
 pub fn force_quit_windows(windows: &[isize], image: &str) -> usize {
-    use azr_core::dock::items::key_of;
+    use fcma_core::dock::items::key_of;
     use windows::core::{BOOL, PWSTR};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId;

@@ -1,15 +1,15 @@
 use crate::dock::menu::{Item, Menu, MENU_CLOSE, MENU_PICK};
 use crate::popup::Popup;
 use crate::prefs::{self, Role, WM_PREFS};
-use azr_core::hud::slider;
-use azr_core::i18n::Lang;
-use azr_core::settings::{Behavior, Material, Theme};
-use azr_core::shortcuts::{Chord, Command as ShortcutCommand};
-use azr_core::symbols::Sym;
-use azr_platform::icons::Bitmap;
-use azr_platform::text::{measure, render, render_icon, Style};
-use azr_platform::{log, sys};
-use azr_ui::gfx::Gfx;
+use fcma_core::hud::slider;
+use fcma_core::i18n::Lang;
+use fcma_core::settings::{Behavior, Material, Theme};
+use fcma_core::shortcuts::{Chord, Command as ShortcutCommand};
+use fcma_core::symbols::Sym;
+use fcma_platform::icons::Bitmap;
+use fcma_platform::text::{measure, render, render_icon, Style};
+use fcma_platform::{log, sys};
+use fcma_ui::gfx::Gfx;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use windows::core::w;
@@ -30,9 +30,9 @@ use windows_core::Interface;
 use windows_numerics::{Vector2, Vector3};
 
 const WM_CLOSE_SELF: u32 = WM_APP + 50;
-const W: f32 = 780.0;
-const H: f32 = 560.0;
-const SIDEBAR_W: f32 = 214.0;
+const W: f32 = 860.0;
+const H: f32 = 620.0;
+const SIDEBAR_W: f32 = 226.0;
 const CONTENT_X: f32 = SIDEBAR_W + 24.0;
 const CONTENT_W: f32 = W - SIDEBAR_W - 48.0;
 const VIEW_TOP: f32 = 56.0;
@@ -85,7 +85,7 @@ fn search_matches(label: &str, query: &str) -> bool {
     query.split_whitespace().all(|word| label.contains(word))
 }
 
-fn side_glass(mut g: azr_ui::glass::GlassParams) -> azr_ui::glass::GlassParams {
+fn side_glass(mut g: fcma_ui::glass::GlassParams) -> fcma_ui::glass::GlassParams {
     g.blur_sigma = g.blur_sigma.max(16.0);
     g
 }
@@ -107,9 +107,9 @@ fn frame_pixels(
     dark: bool,
 ) -> Vec<u8> {
     let base: [f32; 3] = if dark {
-        [16.0, 16.0, 18.0]
+        [15.0, 20.0, 33.0]
     } else {
-        [255.0, 255.0, 255.0]
+        [248.0, 250.0, 255.0]
     };
     let (edge, edge_a): ([f32; 3], f32) = if dark {
         ([255.0, 255.0, 255.0], 0.16)
@@ -178,6 +178,7 @@ enum Action {
     DockHideDelay(u8),
     Notch(Behavior),
     Theme(Theme),
+    VisualPreset(fcma_core::settings::VisualPreset),
     Lang(Lang),
     Tab(u8),
     Autostart,
@@ -190,7 +191,7 @@ enum Action {
     TrayButton,
     BarStyle(u8),
     HotCycle(usize),
-    HotAction(usize, azr_core::settings::HotAction),
+    HotAction(usize, fcma_core::settings::HotAction),
     StageOn,
     SwitcherOn,
     StageFlag(u8),
@@ -250,7 +251,7 @@ enum RowDef {
     Info(&'static str, &'static str),
     Brand,
     ProjectLink(&'static str, &'static str, &'static str, Action),
-    Corners([azr_core::settings::HotAction; 4]),
+    Corners([fcma_core::settings::HotAction; 4]),
     Swatches(&'static str, usize),
     Thumbs(&'static str, Vec<(&'static str, Thumb, Action)>, usize),
     Radios(Vec<(&'static str, Action)>, usize),
@@ -277,7 +278,7 @@ impl RowDef {
 #[derive(Clone, Copy)]
 enum Thumb {
     Appear(u8),
-    Icon(azr_core::settings::IconStyle),
+    Icon(fcma_core::settings::IconStyle),
 }
 
 const ACCENT_NAMES: [&str; 9] = [
@@ -329,8 +330,8 @@ fn update_row() -> RowDef {
         }
         Status::Idle => ("Check for updates", "Look for a newer version on GitHub"),
         Status::Checking => ("Checking for updates…", ""),
-        Status::Current => ("Check for updates", "Azr is up to date"),
-        Status::Installing => ("Downloading update…", "Azr will reopen after setup"),
+        Status::Current => ("Check for updates", "FCMA is up to date"),
+        Status::Installing => ("Downloading update…", "FCMA will reopen after setup"),
         Status::CheckFailed => (
             "Check for updates",
             "Could not check for updates. Try again.",
@@ -348,7 +349,7 @@ fn user_name() -> String {
     std::env::var("USERNAME")
         .ok()
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "Azr".to_owned())
+        .unwrap_or_else(|| "FCMA".to_owned())
 }
 
 struct Dropdown {
@@ -482,7 +483,7 @@ fn create(comp: &Compositor) -> windows_core::Result<()> {
     let glass = side_glass(prefs::glass((10.0, 10.0), SIDE_RADIUS, Role::Themed));
     let popup = Popup::new_with(
         comp,
-        w!("AzrSettings"),
+        w!("FCMASettings"),
         Some(proc),
         WINDOW_EX_STYLE(0),
         glass,
@@ -493,9 +494,9 @@ fn create(comp: &Compositor) -> windows_core::Result<()> {
     let tier = {
         let c = sys::conditions();
         if !c.transparency || c.battery_saver || c.remote_session {
-            azr_ui::glass::Tier::Solid
+            fcma_ui::glass::Tier::Solid
         } else {
-            azr_ui::glass::Tier::Full
+            fcma_ui::glass::Tier::Full
         }
     };
     let _ = popup.panel.set_tier(tier);
@@ -639,9 +640,9 @@ impl Win {
             slot => {
                 let c = sys::conditions();
                 let tier = if !c.transparency || c.battery_saver || c.remote_session {
-                    azr_ui::glass::Tier::Solid
+                    fcma_ui::glass::Tier::Solid
                 } else {
-                    azr_ui::glass::Tier::Full
+                    fcma_ui::glass::Tier::Full
                 };
                 slot.insert(Menu::new(&self.comp, hwnd, d, (0, 0), tier)?)
             }
@@ -828,7 +829,7 @@ impl Win {
                     return;
                 };
                 let Some((cd, cw, ch)) =
-                    azr_core::symbols::crop_ink(&recolor(&bmp, rgb), bmp.w, bmp.h)
+                    fcma_core::symbols::crop_ink(&recolor(&bmp, rgb), bmp.w, bmp.h)
                 else {
                     return;
                 };
@@ -1006,7 +1007,7 @@ impl Win {
 
     fn commit_edit(&mut self) {
         let Some(f) = self.edit.take() else { return };
-        let t = azr_core::settings::ShortText::new(&self.edit_buf);
+        let t = fcma_core::settings::ShortText::new(&self.edit_buf);
         prefs::update(|s| {
             if f == 0 {
                 s.greet_name = t;
@@ -1030,7 +1031,9 @@ impl Win {
     }
 
     fn wrapped(&self, s: &str, width: f32, size: f32, weight: i32) -> Vec<String> {
-        azr_core::settings_layout::wrap_words(s, width.max(1.0), |t| self.measured(t, size, weight))
+        fcma_core::settings_layout::wrap_words(s, width.max(1.0), |t| {
+            self.measured(t, size, weight)
+        })
     }
 
     fn text_fit(
@@ -1063,12 +1066,12 @@ impl Win {
         &self,
         r: &RowDef,
     ) -> (
-        azr_core::settings_layout::RowLayout,
+        fcma_core::settings_layout::RowLayout,
         Vec<String>,
-        Vec<azr_core::settings_layout::ControlRect>,
+        Vec<fcma_core::settings_layout::ControlRect>,
         Vec<Vec<String>>,
     ) {
-        use azr_core::settings_layout::{flow_controls, row_layout, RowLayout};
+        use fcma_core::settings_layout::{flow_controls, row_layout, RowLayout};
         let width = CONTENT_W - 32.0;
         let label = row_label(r);
         let label_width = self.measured(label, 13.5, 400);
@@ -1154,7 +1157,7 @@ impl Win {
         c: &ContainerVisual,
         y0: f32,
         rows: &[RowDef],
-        look: &azr_core::settings::Look,
+        look: &fcma_core::settings::Look,
     ) -> f32 {
         let d = self.dpi;
         let (x0, cw) = (CONTENT_X * d, CONTENT_W * d);
@@ -1349,7 +1352,7 @@ impl Win {
                                 format!("appearance|{k}|{pw}|{ph}"),
                                 pw,
                                 ph,
-                                || azr_core::preview::appearance(k, pw, ph),
+                                || fcma_core::preview::appearance(k, pw, ph),
                             ),
                             Thumb::Icon(st) => {
                                 let tint = state.icon_tint;
@@ -1357,7 +1360,7 @@ impl Win {
                                     format!("icon|{st:?}|{tint}|{dark}|{pw}"),
                                     pw,
                                     pw,
-                                    || azr_core::preview::icon_tile(st, tint, dark, pw),
+                                    || fcma_core::preview::icon_tile(st, tint, dark, pw),
                                 )
                             }
                         };
@@ -1389,14 +1392,14 @@ impl Win {
                 }
                 RowDef::Swatches(_, selected) => {
                     let (diam, gap) = (20.0 * d, 10.0 * d);
-                    let n = azr_core::settings::ACCENTS.len() + 1;
+                    let n = fcma_core::settings::ACCENTS.len() + 1;
                     let mut sx = lx;
                     for i in 0..n {
                         if i == 0 {
                             let px = diam.round() as u32;
                             if let Some(sf) =
                                 self.thumb_surface(format!("multi|{px}"), px, px, || {
-                                    azr_core::preview::multicolor(px)
+                                    fcma_core::preview::multicolor(px)
                                 })
                             {
                                 self.sprite(c, &sf, sx, cy, diam, diam);
@@ -1409,7 +1412,7 @@ impl Win {
                                 diam,
                                 diam,
                                 diam / 2.0,
-                                col(azr_core::settings::ACCENTS[i - 1], 255),
+                                col(fcma_core::settings::ACCENTS[i - 1], 255),
                             );
                         }
                         if i == *selected {
@@ -1424,7 +1427,7 @@ impl Win {
                             );
                         }
                         let value = if i == 0 {
-                            azr_core::settings::ACCENT_MULTI
+                            fcma_core::settings::ACCENT_MULTI
                         } else {
                             (i - 1) as u8
                         };
@@ -1570,9 +1573,9 @@ impl Win {
                         self.sprite(c, &surface, lx + (inner * d - w) / 2.0, cy + 2.0 * d, w, w);
                     }
                     let center = lx + inner * d / 2.0;
-                    self.text(c, "Azr", center, cy + 73.0 * d, 21.0, 700, look.fg, 1.0, 1);
+                    self.text(c, "FCMA", center, cy + 73.0 * d, 21.0, 700, look.fg, 1.0, 1);
                     let version = format!(
-                        "{} {}  ·  Ericismee",
+                        "{} {}  ·  tuan991 / Azr by Ericismee",
                         prefs::tr("Version"),
                         env!("CARGO_PKG_VERSION")
                     );
@@ -1648,7 +1651,7 @@ impl Win {
                             x + w - 29.0 * d
                         };
                         let py = if i < 2 { y + 7.0 * d } else { y + h - 29.0 * d };
-                        let color = if *action == azr_core::settings::HotAction::None {
+                        let color = if *action == fcma_core::settings::HotAction::None {
                             col(look.fg, 70)
                         } else {
                             prefs::accent_c(235)
@@ -1821,7 +1824,7 @@ impl Win {
                             Action::QuickPower,
                         ),
                         RowDef::Toggle(
-                            prefs::tr("Hide desktop icons while Azr runs"),
+                            prefs::tr("Hide desktop icons while FCMA runs"),
                             s.hide_desktop_icons,
                             Action::HideIcons,
                         ),
@@ -1845,7 +1848,7 @@ impl Win {
                         )
                     }));
                     vec![RowDef::Choice(
-                        prefs::tr("Azr main display"),
+                        prefs::tr("FCMA main display"),
                         options,
                         selected,
                     )]
@@ -1854,7 +1857,7 @@ impl Win {
                     Some(prefs::tr("Windows")),
                     vec![
                         RowDef::Toggle(
-                            prefs::tr("Azr minimize and restore effects"),
+                            prefs::tr("FCMA minimize and restore effects"),
                             s.anim,
                             Action::Anim,
                         ),
@@ -2032,8 +2035,8 @@ impl Win {
                     } else {
                         s.greet_name.as_str().to_string()
                     };
-                    let hour = azr_platform::time::local_now().hour;
-                    let auto = azr_core::notch::glance::greeting_text("", &name, hour, s.lang);
+                    let hour = fcma_platform::time::local_now().hour;
+                    let auto = fcma_core::notch::glance::greeting_text("", &name, hour, s.lang);
                     vec![
                         RowDef::Segments(
                             prefs::tr("Show"),
@@ -2105,8 +2108,8 @@ impl Win {
                     0
                 } else {
                     match s.menubar_style {
-                        azr_core::settings::BarStyle::Light => 1,
-                        azr_core::settings::BarStyle::Dark => 2,
+                        fcma_core::settings::BarStyle::Light => 1,
+                        fcma_core::settings::BarStyle::Dark => 2,
                     }
                 };
                 vec![
@@ -2165,7 +2168,7 @@ impl Win {
                                 prefs::tr("Menu logo"),
                                 vec![
                                     (prefs::tr("Ring"), Action::MenuLogoMode(0)),
-                                    ("Azr", Action::MenuLogoMode(1)),
+                                    ("FCMA", Action::MenuLogoMode(1)),
                                     (prefs::tr("Your image"), Action::MenuLogoMode(2)),
                                 ],
                                 s.menu_logo as usize,
@@ -2193,7 +2196,7 @@ impl Win {
                 ]
             }
             4 => {
-                use azr_core::settings::IconStyle;
+                use fcma_core::settings::IconStyle;
                 let theme_idx = match s.theme {
                     Theme::Auto => 0,
                     Theme::Light => 1,
@@ -2219,12 +2222,18 @@ impl Win {
                     IconStyle::Clear => 2,
                     IconStyle::Tinted => 3,
                 };
-                let accent_idx = if s.accent == azr_core::settings::ACCENT_MULTI {
+                let accent_idx = if s.accent == fcma_core::settings::ACCENT_MULTI {
                     0
                 } else {
                     s.accent as usize + 1
                 };
                 let mut theme = vec![
+                    RowDef::Segments(
+                        prefs::tr("FCMA presets"),
+                        fcma_core::settings::VisualPreset::ALL.iter().map(|p| (p.name(), Action::VisualPreset(*p))).collect(),
+                        fcma_core::settings::VisualPreset::ALL.iter().position(|p| s.matches_visual_preset(*p)).unwrap_or(usize::MAX),
+                    ),
+                    RowDef::Info(prefs::tr("Your desktop, your style"), prefs::tr("Presets change appearance only. Shortcuts and privacy settings stay yours.")),
                     RowDef::Swatches(prefs::tr("Color"), accent_idx),
                     RowDef::Thumbs(
                         prefs::tr("Icon & widget style"),
@@ -2375,7 +2384,7 @@ impl Win {
                             Action::StageOn,
                         ),
                         RowDef::Toggle(
-                            prefs::tr("Use Azr window switcher for Alt+Tab"),
+                            prefs::tr("Use FCMA window switcher for Alt+Tab"),
                             s.overview_alt_tab,
                             Action::SwitcherOn,
                         ),
@@ -2429,11 +2438,11 @@ impl Win {
                 rows.extend(names.iter().enumerate().map(|(i, name)| {
                     RowDef::dropdown(
                         prefs::tr(name),
-                        azr_core::settings::HotAction::ALL
+                        fcma_core::settings::HotAction::ALL
                             .into_iter()
                             .map(|a| (prefs::tr(hot_label(a)), Action::HotAction(i, a)))
                             .collect(),
-                        azr_core::settings::HotAction::ALL
+                        fcma_core::settings::HotAction::ALL
                             .iter()
                             .position(|a| *a == s.hot[i])
                             .unwrap_or(0),
@@ -2465,8 +2474,8 @@ impl Win {
                     Some("GitHub"),
                     vec![
                         RowDef::ProjectLink(
-                            prefs::tr("Open Azr on GitHub"),
-                            prefs::tr("Ericismee/Azr · Star the project if you enjoy Azr"),
+                            prefs::tr("Open FCMA on GitHub"),
+                            prefs::tr("tuan991/FCMA · Star the project if you enjoy FCMA"),
                             "\u{E734}",
                             Action::ProjectRepo,
                         ),
@@ -2479,10 +2488,10 @@ impl Win {
                     ],
                 ),
                 (
-                    Some(prefs::tr("Support the developer")),
+                    Some(prefs::tr("Original project")),
                     vec![RowDef::ProjectLink(
-                        prefs::tr("Open support website"),
-                        "ericismee.github.io/Azr",
+                        prefs::tr("Azr by Ericismee"),
+                        "github.com/Ericismee/Azr",
                         "\u{EB51}",
                         Action::ProjectSupport,
                     )],
@@ -2772,7 +2781,7 @@ impl Win {
         }
         self.text(
             c,
-            "Azr",
+            "FCMA",
             SIDEBAR_W * d / 2.0,
             (H - 39.0) * d,
             12.0,
@@ -2990,7 +2999,7 @@ impl Win {
         body: &ContainerVisual,
         y: f32,
         rows: &[RowDef],
-        look: &azr_core::settings::Look,
+        look: &fcma_core::settings::Look,
         vt: f32,
     ) -> f32 {
         let before = self.regions.len();
@@ -3110,8 +3119,8 @@ impl Win {
     }
 }
 
-fn hot_label(a: azr_core::settings::HotAction) -> &'static str {
-    use azr_core::settings::HotAction::*;
+fn hot_label(a: fcma_core::settings::HotAction) -> &'static str {
+    use fcma_core::settings::HotAction::*;
     match a {
         None => "None",
         Mission => "Overview",
@@ -3542,7 +3551,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 Some(Action::LyricsDir) => {
                     let dir = crate::paths::config_dir().join("lyrics");
                     let _ = std::fs::create_dir_all(&dir);
-                    azr_platform::launch::open(&dir.to_string_lossy());
+                    fcma_platform::launch::open(&dir.to_string_lossy());
                 }
                 Some(Action::ClearSearch) => {
                     with_win(|w| {
@@ -3584,15 +3593,15 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 Some(Action::MinEffect(v)) => prefs::update(|s| s.min_effect = v),
                 Some(Action::MainDisplay(id)) => prefs::update(|s| s.main_display = id),
                 Some(Action::ProjectRepo) => {
-                    azr_platform::launch::open("https://github.com/Ericismee/Azr")
+                    fcma_platform::launch::open("https://github.com/tuan991/FCMA")
                 }
                 Some(Action::CheckUpdates) => crate::updates::check(),
                 Some(Action::InstallUpdate) => crate::updates::install(),
                 Some(Action::ProjectCommunity) => {
-                    azr_platform::launch::open("https://github.com/Ericismee/Azr/discussions/3")
+                    fcma_platform::launch::open("https://github.com/tuan991/FCMA/discussions/3")
                 }
                 Some(Action::ProjectSupport) => {
-                    azr_platform::launch::open("https://ericismee.github.io/Azr/")
+                    fcma_platform::launch::open("https://github.com/Ericismee/Azr/")
                 }
                 Some(Action::Minimize) => {
                     let _ = ShowWindow(hwnd, SW_MINIMIZE);
@@ -3610,6 +3619,9 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                     s.dock = Behavior::Smart;
                 }),
                 Some(Action::Notch(b)) => prefs::update(|s| s.notch = b),
+                Some(Action::VisualPreset(preset)) => {
+                    prefs::update(|s| s.apply_visual_preset(preset))
+                }
                 Some(Action::Theme(t)) => prefs::update(|s| s.theme = t),
                 Some(Action::Lang(l)) => prefs::update(|s| s.lang = l),
                 Some(Action::WinShadow) => prefs::update(|s| s.win_shadow = !s.win_shadow),
@@ -3634,10 +3646,10 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 Some(Action::Accent(i)) => prefs::update(|s| s.accent = i),
                 Some(Action::IconStyle(m)) => prefs::update(|s| {
                     s.icon_style = match m {
-                        0 => azr_core::settings::IconStyle::Default,
-                        1 => azr_core::settings::IconStyle::Dark,
-                        2 => azr_core::settings::IconStyle::Clear,
-                        _ => azr_core::settings::IconStyle::Tinted,
+                        0 => fcma_core::settings::IconStyle::Default,
+                        1 => fcma_core::settings::IconStyle::Dark,
+                        2 => fcma_core::settings::IconStyle::Clear,
+                        _ => fcma_core::settings::IconStyle::Tinted,
                     }
                 }),
                 Some(Action::IconTint(i)) => prefs::update(|s| s.icon_tint = i),
@@ -3671,12 +3683,12 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                     1 => {
                         s.menubar_material = false;
                         s.menubar_glass = true;
-                        s.menubar_style = azr_core::settings::BarStyle::Light;
+                        s.menubar_style = fcma_core::settings::BarStyle::Light;
                     }
                     _ => {
                         s.menubar_material = false;
                         s.menubar_glass = true;
-                        s.menubar_style = azr_core::settings::BarStyle::Dark;
+                        s.menubar_style = fcma_core::settings::BarStyle::Dark;
                     }
                 }),
                 Some(Action::Clock24) => prefs::update(|s| s.clock_24h = !s.clock_24h),
@@ -3710,7 +3722,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 }
                 w.close_choices();
                 w.render();
-                let base = azr_ui::glass::GlassParams::dark((10.0, 10.0), 24.0 * w.dpi);
+                let base = fcma_ui::glass::GlassParams::dark((10.0, 10.0), 24.0 * w.dpi);
                 let _ = w
                     .popup
                     .panel
@@ -3724,7 +3736,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
             let win = WIN.with(|s| s.borrow_mut().take());
             drop(win);
             let _ = DestroyWindow(hwnd);
-            azr_platform::sys::trim_later(5000);
+            fcma_platform::sys::trim_later(5000);
             log::line("settings", "ditutup");
             LRESULT(0)
         }
@@ -3742,7 +3754,7 @@ unsafe fn choose_logo(hwnd: HWND, launchpad: bool) {
         0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
     );
-    let picked = azr_platform::pick::open_file(
+    let picked = fcma_platform::pick::open_file(
         prefs::tr("Choose image"),
         &[(
             prefs::tr("Logo image"),
@@ -3777,7 +3789,7 @@ unsafe fn choose_logo(hwnd: HWND, launchpad: bool) {
             let text = windows::core::HSTRING::from(prefs::tr(
                 "Choose a supported image up to 8 MB. The previous logo was kept.",
             ));
-            let _ = MessageBoxW(Some(hwnd), &text, w!("Azr"), MB_OK | MB_ICONWARNING);
+            let _ = MessageBoxW(Some(hwnd), &text, w!("FCMA"), MB_OK | MB_ICONWARNING);
         }
     }
 }

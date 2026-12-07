@@ -1,10 +1,10 @@
 use crate::dock::menu::{Card, Item, Menu, MENU_CLOSE, MENU_PICK};
 use crate::prefs;
-use azr_core::netlist::{bars, DevKind, Device};
-use azr_core::symbols::Sym;
-use azr_platform::{bt, launch, radio, sys, wifi};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::Tier;
+use fcma_core::netlist::{bars, DevKind, Device};
+use fcma_core::symbols::Sym;
+use fcma_platform::{bt, launch, radio, sys, wifi};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::Tier;
 use std::cell::RefCell;
 use windows::core::w;
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
@@ -85,7 +85,7 @@ fn ensure(comp: &Compositor) -> bool {
             return false;
         };
         let hi: HINSTANCE = hi.into();
-        let class = w!("AzrNetMenu");
+        let class = w!("FCMANetMenu");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: hi,
@@ -95,7 +95,7 @@ fn ensure(comp: &Compositor) -> bool {
         match CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-netmenu"),
+            w!("FCMA-netmenu"),
             WS_POPUP,
             0,
             0,
@@ -178,7 +178,7 @@ pub fn test_toggle_others() {
 }
 
 pub fn test_click_audio() {
-    if std::env::var_os("AZR_FAKE_WIFI").is_none() {
+    if std::env::var_os("FCMA_FAKE_WIFI").is_none() {
         return;
     }
     with(|n| {
@@ -258,7 +258,7 @@ impl Net {
                 None => v.push(Item::heading(prefs::tr("Looking for networks…"))),
                 Some(s) if !s.adapter => v.push(Item::heading(prefs::tr("No Wi-Fi adapter"))),
                 Some(s) if s.denied => {
-                    let row = |i: usize, n: &azr_core::netlist::Network| {
+                    let row = |i: usize, n: &fcma_core::netlist::Network| {
                         let it = Item::action(ID_NET0 + i, &n.ssid, true).with_lead(
                             if n.connected {
                                 signal_sym(n.signal)
@@ -315,7 +315,7 @@ impl Net {
                         "Nearby networks need Windows Location permission",
                     )));
                     v.push(Item::heading(prefs::tr(
-                        "Azr never reads or stores your location",
+                        "FCMA never reads or stores your location",
                     )));
                     v.push(Item::action(
                         ID_LOCATION,
@@ -324,7 +324,7 @@ impl Net {
                     ));
                 }
                 Some(s) => {
-                    let row = |i: usize, n: &azr_core::netlist::Network| {
+                    let row = |i: usize, n: &fcma_core::netlist::Network| {
                         let it = Item::action(ID_NET0 + i, &n.ssid, true)
                             .with_lead(signal_sym(n.signal), n.connected)
                             .with_trail(if n.secured { vec![Sym::Lock] } else { vec![] });
@@ -445,7 +445,7 @@ impl Net {
             },
         ));
         if let Err(e) = menu.show_card(&self.comp, gfx, items, x, top, right) {
-            azr_platform::log::line("netmenu", &format!("menu gagal: {e}"));
+            fcma_platform::log::line("netmenu", &format!("menu gagal: {e}"));
             return;
         }
         menu.raise();

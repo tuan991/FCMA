@@ -21,7 +21,7 @@ try {
         cargo test --locked --workspace
         if($LASTEXITCODE -ne 0){throw 'Tests failed.'}
     }
-    $flags=@('-C','control-flow-guard=yes',"--remap-path-prefix=$PSScriptRoot=Azr")
+    $flags=@('-C','control-flow-guard=yes',"--remap-path-prefix=$PSScriptRoot=FCMA")
     if($env:USERPROFILE){$flags+="--remap-path-prefix=$env:USERPROFILE=USER"}
     $env:CARGO_ENCODED_RUSTFLAGS=$flags -join [char]31
     cargo build --locked --release --workspace
@@ -29,9 +29,9 @@ try {
     $version=([regex]::Match((Get-Content -LiteralPath 'Cargo.toml' -Raw),'(?m)^version = "([^"]+)"')).Groups[1].Value
     if(-not $version){throw 'Workspace version missing.'}
     $run=Join-Path $PSScriptRoot ('dist\build-'+[guid]::NewGuid().ToString('N'))
-    $stage=Join-Path $run ('Azr-'+$version)
+    $stage=Join-Path $run ('FCMA-'+$version)
     New-Item -ItemType Directory -Force $stage | Out-Null
-    Copy-Item -LiteralPath 'target\release\azr.exe','target\release\azr-guard.exe','README.md','README.vi.md','LICENSE.md' -Destination $stage
+    Copy-Item -LiteralPath 'target\release\fcma.exe','target\release\fcma-guard.exe','README.md','README.vi.md','LICENSE.md' -Destination $stage
     Copy-Item -LiteralPath 'assets\fonts','assets\brand','legal','docs' -Destination $stage -Recurse
     foreach($readme in @('README.md','README.vi.md')) {
         $readmePath=Join-Path $stage $readme
@@ -40,7 +40,7 @@ try {
     Get-ChildItem -LiteralPath $stage -File -Recurse | ForEach-Object {
         [pscustomobject]@{File=$_.FullName.Substring($stage.Length+1);SHA256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'SHA256.json') -Encoding UTF8
-    $archive=Join-Path $run ('Azr-'+$version+'-portable.zip')
+    $archive=Join-Path $run ('FCMA-'+$version+'-portable.zip')
     Compress-Archive -LiteralPath $stage -DestinationPath $archive
     Write-Output ('Portable package: '+$archive)
 } finally {

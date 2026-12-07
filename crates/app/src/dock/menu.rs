@@ -1,7 +1,7 @@
 use crate::popup::Popup;
-use azr_platform::text::{measure, render, Style};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassParams, Tier};
+use fcma_platform::text::{measure, render, Style};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassParams, Tier};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use windows::core::w;
@@ -24,14 +24,14 @@ pub struct Item {
     pub enabled: bool,
     pub separator: bool,
     pub accel: String,
-    pub sym: Option<azr_core::symbols::Sym>,
-    pub icon: Option<azr_platform::icons::Bitmap>,
+    pub sym: Option<fcma_core::symbols::Sym>,
+    pub icon: Option<fcma_platform::icons::Bitmap>,
     pub right_action: Option<usize>,
     pub toggle: Option<bool>,
     pub heading: bool,
     pub title: bool,
-    pub lead: Option<(azr_core::symbols::Sym, bool)>,
-    pub trail: Vec<azr_core::symbols::Sym>,
+    pub lead: Option<(fcma_core::symbols::Sym, bool)>,
+    pub trail: Vec<fcma_core::symbols::Sym>,
     pub keep_open: bool,
 }
 
@@ -74,11 +74,11 @@ impl Item {
             ..Item::action(id, label, true)
         }
     }
-    pub fn with_lead(mut self, s: azr_core::symbols::Sym, on: bool) -> Item {
+    pub fn with_lead(mut self, s: fcma_core::symbols::Sym, on: bool) -> Item {
         self.lead = Some((s, on));
         self
     }
-    pub fn with_trail(mut self, s: Vec<azr_core::symbols::Sym>) -> Item {
+    pub fn with_trail(mut self, s: Vec<fcma_core::symbols::Sym>) -> Item {
         self.trail = s;
         self
     }
@@ -86,11 +86,11 @@ impl Item {
         self.keep_open = true;
         self
     }
-    pub fn with_sym(mut self, s: Option<azr_core::symbols::Sym>) -> Item {
+    pub fn with_sym(mut self, s: Option<fcma_core::symbols::Sym>) -> Item {
         self.sym = s;
         self
     }
-    pub fn with_icon(mut self, icon: Option<azr_platform::icons::Bitmap>) -> Item {
+    pub fn with_icon(mut self, icon: Option<fcma_platform::icons::Bitmap>) -> Item {
         self.icon = icon;
         self
     }
@@ -301,7 +301,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT
             });
             if let Some((target, id, keep)) = picked {
                 if !keep {
-                    azr_platform::input::end_dismiss_for(target.0 as isize, MENU_CLOSE);
+                    fcma_platform::input::end_dismiss_for(target.0 as isize, MENU_CLOSE);
                     let _ = ShowWindow(h, SW_HIDE);
                 }
                 let _ = PostMessageW(Some(target), MENU_PICK, WPARAM(id), LPARAM(0));
@@ -310,7 +310,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT
         }
         WM_NCDESTROY => {
             if let Some(live) = LIVE.with(|c| c.borrow_mut().remove(&key)) {
-                azr_platform::input::end_dismiss_for(live.target.0 as isize, MENU_CLOSE);
+                fcma_platform::input::end_dismiss_for(live.target.0 as isize, MENU_CLOSE);
             }
             DefWindowProcW(h, m, w, l)
         }
@@ -355,7 +355,7 @@ impl Menu {
     ) -> Result<Menu> {
         let mut popup = Popup::new(
             comp,
-            w!("AzrMenu"),
+            w!("FCMAMenu"),
             Some(proc),
             WINDOW_EX_STYLE(0),
             crate::prefs::glass((10.0, 10.0), 12.0 * dpi, crate::prefs::Role::Dark),
@@ -653,8 +653,8 @@ impl Menu {
             })?;
             Ok(Some((s, tw as f32, th as f32)))
         };
-        let symbol = |sym: azr_core::symbols::Sym, n: u32, rgb: [u8; 3]| -> Result<SpriteVisual> {
-            let data = azr_core::symbols::render(sym, n, rgb);
+        let symbol = |sym: fcma_core::symbols::Sym, n: u32, rgb: [u8; 3]| -> Result<SpriteVisual> {
+            let data = fcma_core::symbols::render(sym, n, rgb);
             let surface = gfx.surface_from_bgra(n, n, &data)?;
             let brush = comp.CreateSurfaceBrushWithSurface(&surface)?;
             brush.SetStretch(CompositionStretch::None)?;
@@ -911,7 +911,7 @@ impl Menu {
             self.popup.fade_in(comp, !above);
         }
         self.raise();
-        azr_platform::input::begin_dismiss(
+        fcma_platform::input::begin_dismiss(
             (px, py, px + wi, py + hi),
             self.target.0 as isize,
             MENU_CLOSE,
@@ -924,7 +924,7 @@ impl Menu {
     }
 
     fn end_input(&self) {
-        azr_platform::input::end_dismiss_for(self.target.0 as isize, MENU_CLOSE);
+        fcma_platform::input::end_dismiss_for(self.target.0 as isize, MENU_CLOSE);
         LIVE.with(|c| c.borrow_mut().remove(&(self.popup.hwnd.0 as isize)));
     }
 

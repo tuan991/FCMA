@@ -7,17 +7,17 @@ mod view;
 
 use crate::paths;
 use crate::strip::Strip;
-use azr_core::dock::hide::{self, IdleHide, IdleTimer, RevealZone};
-use azr_core::dock::items::{key_of, merge, package_family, Item, Pin};
-use azr_core::dock::layout::{hit, layout, Layout, Metrics, Slot};
-use azr_core::dock::reorder;
-use azr_core::visibility::policy::{should_hide, Inputs, Mode};
-use azr_platform::icons;
-use azr_platform::wins::{enumerate, focus, overlap, tracker};
-use azr_platform::{launch, log, sys};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassPanel, GlassParams, Tier};
-use azr_ui::host::{Host, Surface};
+use fcma_core::dock::hide::{self, IdleHide, IdleTimer, RevealZone};
+use fcma_core::dock::items::{key_of, merge, package_family, Item, Pin};
+use fcma_core::dock::layout::{hit, layout, Layout, Metrics, Slot};
+use fcma_core::dock::reorder;
+use fcma_core::visibility::policy::{should_hide, Inputs, Mode};
+use fcma_platform::icons;
+use fcma_platform::wins::{enumerate, focus, overlap, tracker};
+use fcma_platform::{launch, log, sys};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassPanel, GlassParams, Tier};
+use fcma_ui::host::{Host, Surface};
 use menu::{Menu, MENU_CLOSE, MENU_PICK};
 use preview::{Hit as PreviewHit, Preview, PREVIEW_CLICK, PREVIEW_LEAVE, PREVIEW_MOVE};
 use std::collections::{HashMap, HashSet};
@@ -97,7 +97,7 @@ const RECENTS_SHOW: usize = 3;
 const DOWNLOADS_KEY: &str = "\u{0}downloads";
 
 fn downloads_key() -> String {
-    azr_platform::downloads::folder()
+    fcma_platform::downloads::folder()
         .map(|p| p.to_string_lossy().to_string())
         .unwrap_or_default()
 }
@@ -120,8 +120,8 @@ enum Entry {
 
 const TRASH_PATH: &str = "shell:RecycleBinFolder";
 
-const START_KEY: &str = "azr:start";
-const LAUNCHPAD_KEY: &str = "azr:launchpad";
+const START_KEY: &str = "fcma:start";
+const LAUNCHPAD_KEY: &str = "fcma:launchpad";
 
 struct MenuInfo {
     item: Option<Item>,
@@ -130,7 +130,7 @@ struct MenuInfo {
 }
 
 struct RecentMenu {
-    reply: std::sync::mpsc::Receiver<Vec<azr_platform::recent::Destination>>,
+    reply: std::sync::mpsc::Receiver<Vec<fcma_platform::recent::Destination>>,
     items: Vec<menu::Item>,
     anchor: (i32, i32),
 }
@@ -184,7 +184,7 @@ pub struct Dock {
     items: Vec<Item>,
     signature: Vec<(String, bool, usize, String)>,
     icon_key: (
-        azr_core::settings::IconStyle,
+        fcma_core::settings::IconStyle,
         u8,
         bool,
         bool,
@@ -371,7 +371,7 @@ impl Dock {
     pub fn create(host: &Host, main_hwnd: HWND, opts: Options) -> windows_core::Result<HWND> {
         unsafe {
             let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-            let class = w!("AzrDock");
+            let class = w!("FCMADock");
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(proc),
                 hInstance: hi,
@@ -382,7 +382,7 @@ impl Dock {
             let hwnd = CreateWindowExW(
                 WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 class,
-                w!("azr-dock"),
+                w!("fcma-dock"),
                 WS_POPUP,
                 0,
                 0,
@@ -423,7 +423,7 @@ impl Dock {
             });
 
             custom_icons::install();
-            azr_platform::iconpack::configure(
+            fcma_platform::iconpack::configure(
                 &paths::config_dir().join("iconpack"),
                 crate::prefs::get().icon_pack,
             );
@@ -465,7 +465,7 @@ impl Dock {
                 win: (400, 120),
                 win_pos: (0, 0),
                 origin: display.origin(),
-                taskbar_inset: azr_platform::shell::taskbar::visible_bottom_inset(display.bounds),
+                taskbar_inset: fcma_platform::shell::taskbar::visible_bottom_inset(display.bounds),
                 card_y: 0.0,
                 card_h: 0.0,
                 margin: 8.0 * dpi,
@@ -508,7 +508,7 @@ impl Dock {
                 },
                 surfaces: HashMap::new(),
                 requested: HashSet::new(),
-                trash_full: azr_platform::recycle::is_full(),
+                trash_full: fcma_platform::recycle::is_full(),
                 worker,
                 plates: crate::prefs::get().dock_plates,
                 tracking: false,
@@ -656,7 +656,7 @@ impl Dock {
         let display = crate::display::selected();
         let screen = display.size();
         let dpi = display.dpi() * crate::prefs::ui_scale();
-        let inset = azr_platform::shell::taskbar::visible_bottom_inset(display.bounds);
+        let inset = fcma_platform::shell::taskbar::visible_bottom_inset(display.bounds);
         if screen == self.screen && display.origin() == self.origin && (dpi - self.dpi).abs() < 0.01
         {
             if self.taskbar_inset != inset {
@@ -748,7 +748,7 @@ impl Dock {
         }
         let d = self.dpi;
         let strip = (self.margin + self.card_h + 4.0 * d).ceil() as i32;
-        let r = azr_platform::shell::appbar::reserve_bottom(
+        let r = fcma_platform::shell::appbar::reserve_bottom(
             self.hwnd,
             self.screen.0,
             self.screen.1,
@@ -1018,7 +1018,7 @@ impl Dock {
             self.entries.push(Entry::App(i));
         }
         self.entries.push(Entry::Sep);
-        if crate::prefs::get().downloads_stack && azr_platform::downloads::folder().is_some() {
+        if crate::prefs::get().downloads_stack && fcma_platform::downloads::folder().is_some() {
             self.entries.push(Entry::Downloads);
         }
         self.entries.push(Entry::Trash);
@@ -1042,8 +1042,8 @@ impl Dock {
             && !self.surfaces.contains_key(LAUNCHPAD_KEY)
         {
             let px = ((self.m.icon * self.m.max_scale * 1.15) as i32).clamp(64, 256) as u32;
-            let data = azr_core::iconplate::style_icon_v(
-                &azr_core::iconplate::round_icon(
+            let data = fcma_core::iconplate::style_icon_v(
+                &fcma_core::iconplate::round_icon(
                     &crate::launchpad::icon(px, p.launchpad_icon, p.icon_background),
                     px,
                     p.icon_round,
@@ -1261,8 +1261,8 @@ impl Dock {
     fn make_trash_surface(&mut self) {
         let px = ((self.m.icon * self.m.max_scale * 1.15) as i32).clamp(64, 256) as u32;
         let p = crate::prefs::get();
-        let raw = azr_core::iconplate::free(&azr_core::trash::icon(px, self.trash_full), px);
-        let data = azr_core::iconplate::style_icon_v(
+        let raw = fcma_core::iconplate::free(&fcma_core::trash::icon(px, self.trash_full), px);
+        let data = fcma_core::iconplate::style_icon_v(
             &raw,
             p.icon_style,
             p.icon_tint,
@@ -1295,9 +1295,9 @@ impl Dock {
                 let p = crate::prefs::get();
                 b.bgra = if path == TRASH_PATH || path == downloads_key() || icons::is_themed(&path)
                 {
-                    azr_core::iconplate::round_icon(&b.bgra, b.w, p.icon_round)
+                    fcma_core::iconplate::round_icon(&b.bgra, b.w, p.icon_round)
                 } else {
-                    azr_core::iconplate::plate_custom(
+                    fcma_core::iconplate::plate_custom(
                         &b.bgra,
                         b.w,
                         p.icon_round,
@@ -1307,7 +1307,7 @@ impl Dock {
             }
             if !icons::is_themed(&path) {
                 let p = crate::prefs::get();
-                b.bgra = azr_core::iconplate::style_icon_v(
+                b.bgra = fcma_core::iconplate::style_icon_v(
                     &b.bgra,
                     p.icon_style,
                     p.icon_tint,
@@ -1342,7 +1342,7 @@ impl Dock {
         );
         if key != self.icon_key {
             self.icon_key = key;
-            azr_platform::iconpack::configure(&paths::config_dir().join("iconpack"), s.icon_pack);
+            fcma_platform::iconpack::configure(&paths::config_dir().join("iconpack"), s.icon_pack);
             self.surfaces.clear();
             self.requested.clear();
             self.signature.clear();
@@ -1358,7 +1358,7 @@ impl Dock {
         if self.off == s.dock_enabled {
             self.off = !s.dock_enabled;
             if self.off {
-                azr_platform::shell::appbar::release_bottom();
+                fcma_platform::shell::appbar::release_bottom();
             } else if self.opts.appbar {
                 self.reserve_strip();
             }
@@ -1386,7 +1386,7 @@ impl Dock {
             if appbar {
                 self.reserve_strip();
             } else if was_appbar {
-                azr_platform::shell::appbar::release_bottom();
+                fcma_platform::shell::appbar::release_bottom();
             }
             self.sync_reveal_trigger();
             self.update_visibility();
@@ -1469,7 +1469,7 @@ impl Dock {
             Some(Entry::Downloads) => crate::prefs::tr("Downloads").to_string(),
             Some(Entry::App(i)) => match self.items.get(*i) {
                 Some(it) => {
-                    let f = azr_platform::wins::names::friendly(&it.path);
+                    let f = fcma_platform::wins::names::friendly(&it.path);
                     if f.is_empty() {
                         it.name.clone()
                     } else {
@@ -1981,10 +1981,10 @@ impl Dock {
                     crate::prefs::tr("Close"),
                     true,
                 ));
-                if azr_platform::process::force_quit_supported_image(&it.path) {
+                if fcma_platform::process::force_quit_supported_image(&it.path) {
                     items.push(
                         menu::Item::action(CMD_FORCE_QUIT, crate::prefs::tr("Force Quit"), true)
-                            .with_sym(Some(azr_core::symbols::Sym::XCircle)),
+                            .with_sym(Some(fcma_core::symbols::Sym::XCircle)),
                     );
                 }
             }
@@ -2031,13 +2031,13 @@ impl Dock {
             ));
             items.push(menu::Item::action(
                 CMD_SETTINGS,
-                crate::prefs::tr("Azr Settings…"),
+                crate::prefs::tr("FCMA Settings…"),
                 true,
             ));
             items.push(menu::Item::separator());
             items.push(menu::Item::action(
                 CMD_QUIT,
-                crate::prefs::tr("Quit Azr"),
+                crate::prefs::tr("Quit FCMA"),
                 true,
             ));
         }
@@ -2072,17 +2072,17 @@ impl Dock {
     }
 
     fn request_recent_docs(&mut self, app: &Item, items: &[menu::Item], anchor: (i32, i32)) {
-        use azr_platform::recent;
+        use fcma_platform::recent;
         let mut ids: Vec<_> = app
             .hwnds
             .iter()
-            .filter_map(|&h| azr_platform::wins::identity::aumid(h))
+            .filter_map(|&h| fcma_platform::wins::identity::aumid(h))
             .collect();
         if let Some(id) = recent::app_id(&app.path).or_else(|| recent::office_id(&app.path)) {
             ids.push(id.to_string());
         }
         if ids.is_empty() {
-            let matches: Vec<_> = azr_platform::apps::snapshot()
+            let matches: Vec<_> = fcma_platform::apps::snapshot()
                 .into_iter()
                 .filter(|item| item.name.eq_ignore_ascii_case(&app.name))
                 .filter_map(|item| recent::app_id(&item.path).map(str::to_owned))
@@ -2151,7 +2151,7 @@ impl Dock {
             menu.push(if row.icon.is_some() {
                 item.with_icon(row.icon)
             } else {
-                item.with_sym(Some(azr_core::symbols::Sym::File))
+                item.with_sym(Some(fcma_core::symbols::Sym::File))
             });
             self.recent_docs.push(row.path);
         }
@@ -2166,7 +2166,7 @@ impl Dock {
         self.recent_docs.clear();
         self.menu_open = true;
         self.hide_popups();
-        let files = azr_platform::downloads::latest(10);
+        let files = fcma_platform::downloads::latest(10);
         let mut items = Vec::new();
         self.stack_files.clear();
         for (name, path) in files.iter().rev() {
@@ -2228,7 +2228,7 @@ impl Dock {
             } else if !std::path::Path::new(&it.path).exists() {
                 if let Some(family) = package_family(&it.path) {
                     let prefix = format!("shell:appsfolder\\{}!", family.to_lowercase());
-                    if let Some(app) = azr_platform::apps::snapshot()
+                    if let Some(app) = fcma_platform::apps::snapshot()
                         .into_iter()
                         .find(|a| a.path.to_lowercase().starts_with(&prefix))
                     {
@@ -2333,7 +2333,7 @@ impl Dock {
 
     pub fn add_app(&mut self, picked: &str) {
         let lower = picked.to_ascii_lowercase();
-        let Some(target) = azr_platform::pick::resolve_shortcut(picked) else {
+        let Some(target) = fcma_platform::pick::resolve_shortcut(picked) else {
             log::line("dock", &format!("pintasan tak terbaca: {picked}"));
             return;
         };
@@ -2388,7 +2388,7 @@ impl Dock {
                 }
             }
             CMD_STACK_FOLDER => {
-                if let Some(d) = azr_platform::downloads::folder() {
+                if let Some(d) = fcma_platform::downloads::folder() {
                     launch::open(&d.to_string_lossy());
                 }
             }
@@ -2432,12 +2432,12 @@ impl Dock {
                             "Windows could not force quit this app.",
                         ));
                         std::thread::spawn(move || {
-                            if azr_platform::process::force_quit_windows(&windows, &it.path) == 0 {
+                            if fcma_platform::process::force_quit_windows(&windows, &it.path) == 0 {
                                 unsafe {
                                     let _ = MessageBoxW(
                                         None,
                                         &message,
-                                        w!("Azr"),
+                                        w!("FCMA"),
                                         MB_OK | MB_ICONWARNING,
                                     );
                                 }
@@ -2484,7 +2484,7 @@ impl Dock {
                 timer(self.hwnd, TIMER_TRASH, 300);
             },
             CMD_ADD => {
-                let picked = azr_platform::pick::open_file(
+                let picked = fcma_platform::pick::open_file(
                     crate::prefs::tr("Choose an app"),
                     &[
                         (crate::prefs::tr("Applications"), "*.exe;*.lnk"),
@@ -2497,7 +2497,7 @@ impl Dock {
             }
             CMD_ICON if info.special.is_some() => {
                 let key = info.special.unwrap_or(START_KEY);
-                let picked = azr_platform::pick::open_file(
+                let picked = fcma_platform::pick::open_file(
                     crate::prefs::tr("Choose an icon image"),
                     &[(
                         crate::prefs::tr("Images"),
@@ -2523,7 +2523,7 @@ impl Dock {
             }
             CMD_ICON => {
                 if let Some(it) = &info.item {
-                    let picked = azr_platform::pick::open_file(
+                    let picked = fcma_platform::pick::open_file(
                         crate::prefs::tr("Choose an icon image"),
                         &[(
                             crate::prefs::tr("Images"),
@@ -2623,7 +2623,7 @@ impl Dock {
             TIMER_RECONF => self.on_reconfigure(),
             TIMER_TRASH => {
                 if !self.fullscreen {
-                    let full = azr_platform::recycle::is_full();
+                    let full = fcma_platform::recycle::is_full();
                     if full != self.trash_full {
                         self.trash_full = full;
                         self.update_trash_icon();
@@ -2842,7 +2842,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
             DefWindowProcW(hwnd, msg, wp, lp)
         }
         WM_DESTROY => {
-            azr_platform::shell::appbar::release();
+            fcma_platform::shell::appbar::release();
             DOCK_HWND.store(0, Ordering::Relaxed);
             WINDOWS_REFRESH_PENDING.store(false, Ordering::Relaxed);
             LRESULT(0)

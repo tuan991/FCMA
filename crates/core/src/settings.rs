@@ -146,8 +146,8 @@ impl BarStyle {
 pub const ACCENT_MULTI: u8 = 255;
 
 pub const ACCENTS: [[u8; 3]; 8] = [
-    [10, 132, 255],
-    [175, 82, 222],
+    [76, 141, 255],
+    [157, 124, 246],
     [255, 55, 95],
     [255, 69, 58],
     [255, 149, 10],
@@ -449,12 +449,83 @@ impl Default for Settings {
     }
 }
 
+/// Curated appearance bundles. Applying one never resets behavior or personal data.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VisualPreset {
+    Aurora,
+    Pearl,
+    Midnight,
+}
+
+impl VisualPreset {
+    pub const ALL: [Self; 3] = [Self::Aurora, Self::Pearl, Self::Midnight];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Aurora => "Aurora",
+            Self::Pearl => "Pearl",
+            Self::Midnight => "Midnight",
+        }
+    }
+}
+
+impl Settings {
+    pub fn apply_visual_preset(&mut self, preset: VisualPreset) {
+        let (theme, accent, material, opacity, blur, round, style) = match preset {
+            VisualPreset::Aurora => (
+                Theme::Dark,
+                1,
+                Material::Glass,
+                32,
+                45,
+                58,
+                IconStyle::Default,
+            ),
+            VisualPreset::Pearl => (
+                Theme::Light,
+                0,
+                Material::Blur,
+                55,
+                65,
+                48,
+                IconStyle::Default,
+            ),
+            VisualPreset::Midnight => {
+                (Theme::Dark, 7, Material::Black, 85, 30, 38, IconStyle::Dark)
+            }
+        };
+        self.theme = theme;
+        self.accent = accent;
+        self.dock_material = material;
+        self.notch_material = material;
+        self.dock_surface = 0;
+        self.dock_opacity = opacity;
+        self.dock_blur = blur;
+        self.blur = blur;
+        self.transparency = 35;
+        self.dock_round = round;
+        self.notch_round = round;
+        self.icon_style = style;
+        self.menubar_style = if theme == Theme::Light {
+            BarStyle::Light
+        } else {
+            BarStyle::Dark
+        };
+        self.widget_style = if material == Material::Glass { 1 } else { 0 };
+    }
+
+    pub fn matches_visual_preset(&self, preset: VisualPreset) -> bool {
+        let mut expected = self.clone();
+        expected.apply_visual_preset(preset);
+        *self == expected
+    }
+}
+
 impl Settings {
     pub fn first_launch() -> Self {
-        Self {
+        let mut settings = Self {
             notch: Behavior::Overlay,
             theme: Theme::Dark,
-            lang: Lang::En,
+            lang: Lang::Vi,
             dock_opacity: 19,
             dock_blur: 15,
             icon_background: 1,
@@ -476,7 +547,9 @@ impl Settings {
             overview_alt_tab: true,
             launchpad_icon: 1,
             ..Self::default()
-        }
+        };
+        settings.apply_visual_preset(VisualPreset::Aurora);
+        settings
     }
 
     pub fn parse(text: &str) -> Settings {
@@ -877,7 +950,7 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         let mut text=format!(
-            "# Azr settings\ntakeover={}\ndock={}\nnotch={}\nblur={}\nstyle={}\ntransparency={}\ntheme={}\nlang={}\ndock_material={}\ndock_round={}\nnotch_material={}\nnotch_round={}\nautostart={}\ndock_size={}\ndock_gap={}\ndock_zoom={}\ndock_margin={}\nanim={}\nrefraction={}\ndock_enabled={}\nnotch_enabled={}\nnotch_hover_open={}\nwin_shadow={}\nmenubar={}\nclock_24h={}\nmenubar_glass={}\nhot_tl={}\nhot_tr={}\nhot_bl={}\nhot_br={}\nstage={}\nswitcher={}\nstage_right={}\nstage_size={}\nstage_gap={}\nstage_count={}\nstage_speed={}\nstage_desktop_click={}\nstage_media={}\nstage_icons={}\nstage_titles={}\nhide_desktop_icons={}\nmenubar_style={}\ndock_plates={}\nabove_fullscreen={}\nclipboard_history={}\nicon_style={}\nicon_tint={}\naccent={}\nmac_shortcuts={}\ndownloads_stack={}\nrecent_apps={}\nicon_pack={}\nmenubar_material={}\nicon_variant={}\nmin_effect={}\nnotch_idle={}\ngreet_name={}\ngreet_text={}\nlyrics_compact={}\nlyrics_online={}\nnotch_downloads={}\nnotch_send={}\nui_scale={}\nnotch_island={}\nwidget_style={}\nbattery_pct={}\n",
+            "# FCMA settings\ntakeover={}\ndock={}\nnotch={}\nblur={}\nstyle={}\ntransparency={}\ntheme={}\nlang={}\ndock_material={}\ndock_round={}\nnotch_material={}\nnotch_round={}\nautostart={}\ndock_size={}\ndock_gap={}\ndock_zoom={}\ndock_margin={}\nanim={}\nrefraction={}\ndock_enabled={}\nnotch_enabled={}\nnotch_hover_open={}\nwin_shadow={}\nmenubar={}\nclock_24h={}\nmenubar_glass={}\nhot_tl={}\nhot_tr={}\nhot_bl={}\nhot_br={}\nstage={}\nswitcher={}\nstage_right={}\nstage_size={}\nstage_gap={}\nstage_count={}\nstage_speed={}\nstage_desktop_click={}\nstage_media={}\nstage_icons={}\nstage_titles={}\nhide_desktop_icons={}\nmenubar_style={}\ndock_plates={}\nabove_fullscreen={}\nclipboard_history={}\nicon_style={}\nicon_tint={}\naccent={}\nmac_shortcuts={}\ndownloads_stack={}\nrecent_apps={}\nicon_pack={}\nmenubar_material={}\nicon_variant={}\nmin_effect={}\nnotch_idle={}\ngreet_name={}\ngreet_text={}\nlyrics_compact={}\nlyrics_online={}\nnotch_downloads={}\nnotch_send={}\nui_scale={}\nnotch_island={}\nwidget_style={}\nbattery_pct={}\n",
             self.takeover,
             self.dock.key(),
             self.notch.key(),
@@ -1022,7 +1095,7 @@ pub fn look(s: &Settings, system_dark: bool, material: Material) -> Look {
     let mut blur_sigma = lerp(1.0, 40.0, b) * sigma_k;
     let mut saturation: f32 = sat;
     let (tr, tg, tb, a_max, a_min) = if dark {
-        (20u8, 20u8, 24u8, 232.0, 40.0)
+        (17u8, 23u8, 38u8, 232.0, 40.0)
     } else {
         (255, 255, 255, 215.0, 24.0)
     };
@@ -1031,11 +1104,11 @@ pub fn look(s: &Settings, system_dark: bool, material: Material) -> Look {
     let (mut rim, mut solid, fg) = if dark {
         (
             [70u8, 255, 255, 255],
-            [235u8, 28, 28, 32],
+            [235u8, 24, 31, 48],
             [255u8, 255, 255],
         )
     } else {
-        ([150, 255, 255, 255], [235, 238, 240, 246], [24, 24, 28])
+        ([150, 255, 255, 255], [235, 238, 240, 246], [27, 36, 54])
     };
     let (mut tr, mut tg, mut tb) = (tr, tg, tb);
     match material {
@@ -1487,7 +1560,7 @@ mod launchpad_pref_tests {
     }
 
     #[test]
-    fn overview_alt_tab_defaults_to_azr_and_honors_explicit_opt_out() {
+    fn overview_alt_tab_defaults_to_fcma_and_honors_explicit_opt_out() {
         assert!(Settings::parse("switcher=true\n").overview_alt_tab);
         assert!(!Settings::parse("overview_alt_tab=false\n").overview_alt_tab);
         let selected = Settings::parse("overview_alt_tab=true\n");

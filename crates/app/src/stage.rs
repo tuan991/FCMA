@@ -1,12 +1,12 @@
 use crate::popup::Popup;
 use crate::{motion, paths, prefs};
-use azr_core::stage::{Change, Stage};
-use azr_platform::icons::{self, Bitmap};
-use azr_platform::log;
-use azr_platform::wins::park::{self, Parked};
-use azr_platform::wins::{enumerate, focus, snapshot, tracker};
-use azr_ui::capture::{self, Capture};
-use azr_ui::gfx::Gfx;
+use fcma_core::stage::{Change, Stage};
+use fcma_platform::icons::{self, Bitmap};
+use fcma_platform::log;
+use fcma_platform::wins::park::{self, Parked};
+use fcma_platform::wins::{enumerate, focus, snapshot, tracker};
+use fcma_ui::capture::{self, Capture};
+use fcma_ui::gfx::Gfx;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::mpsc::{self, Receiver, SyncSender};
@@ -198,7 +198,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
     }
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrStageCtl");
+        let class = w!("FCMAStageCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -208,7 +208,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-stage"),
+            w!("FCMA-stage"),
             WS_POPUP,
             0,
             0,
@@ -257,7 +257,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
 
 fn noop() {}
 
-fn running_apps(wins: &[azr_core::dock::items::Win], refused: &[String]) -> Vec<String> {
+fn running_apps(wins: &[fcma_core::dock::items::Win], refused: &[String]) -> Vec<String> {
     let mut running: Vec<String> = Vec::new();
     for w in wins {
         let k = key_of(&w.path);
@@ -310,7 +310,7 @@ fn parked_file() -> std::path::PathBuf {
 
 pub fn shutdown() {
     with(|s| s.deactivate());
-    azr_platform::desktopicons::restore();
+    fcma_platform::desktopicons::restore();
 }
 
 pub fn is_active() -> bool {
@@ -440,7 +440,7 @@ impl St {
             park::unpark(&p);
         }
         for ids in take_paused(None) {
-            azr_platform::media::resume_ids(ids);
+            fcma_platform::media::resume_ids(ids);
         }
         let _ = std::fs::remove_file(parked_file());
         self.destroy_strip();
@@ -450,7 +450,7 @@ impl St {
     }
 
     fn apply_icons(&self) {
-        azr_platform::desktopicons::set_visible(icons_visible(
+        fcma_platform::desktopicons::set_visible(icons_visible(
             self.active,
             self.model.current.is_empty(),
         ));
@@ -567,7 +567,7 @@ impl St {
         }
     }
 
-    fn apply(&mut self, ch: Change, wins: &[azr_core::dock::items::Win], activate: isize) {
+    fn apply(&mut self, ch: Change, wins: &[fcma_core::dock::items::Win], activate: isize) {
         self.finish_fly();
         if activate != 0 {
             self.want_fg = activate;
@@ -588,7 +588,7 @@ impl St {
         let media_on = prefs::get().stage_media;
         for app in &ch.show {
             for ids in take_paused(Some(app)) {
-                azr_platform::media::resume_ids(ids);
+                fcma_platform::media::resume_ids(ids);
             }
         }
         for app in &ch.park {
@@ -602,7 +602,7 @@ impl St {
                     .unwrap_or_default();
                 if !stem.is_empty() {
                     let key = app.clone();
-                    azr_platform::media::pause_app(stem, move |ids| {
+                    fcma_platform::media::pause_app(stem, move |ids| {
                         if !ids.is_empty() {
                             if let Ok(mut g) = PAUSED.lock() {
                                 g.push((key, ids));
@@ -694,7 +694,7 @@ impl St {
         for (p, a) in self.parked.drain(..) {
             if apps.contains(&a) {
                 let mut q = p;
-                let sw = azr_platform::sys::screen_size().0;
+                let sw = fcma_platform::sys::screen_size().0;
                 let right = self.strip.as_ref().map(|s| s.right).unwrap_or(false);
                 let edge = self
                     .strip
@@ -726,12 +726,12 @@ impl St {
             self.gfx = Gfx::shared(&comp).ok();
         }
         let Some(gfx) = self.gfx.as_ref() else { return };
-        let (sw, sh) = azr_platform::sys::screen_size();
+        let (sw, sh) = fcma_platform::sys::screen_size();
         let go = || -> windows_core::Result<Popup> {
-            let base = azr_ui::glass::GlassParams::dark((10.0, 10.0), 0.0);
+            let base = fcma_ui::glass::GlassParams::dark((10.0, 10.0), 0.0);
             let mut popup = Popup::new(
                 &comp,
-                w!("AzrStageFly"),
+                w!("FCMAStageFly"),
                 Some(fly_proc),
                 WS_EX_TRANSPARENT,
                 base,
@@ -905,10 +905,10 @@ impl St {
         }
         let mut look = prefs::look(prefs::Role::Dark);
         look.blur_sigma = 0.0;
-        let base = azr_ui::glass::GlassParams::dark((10.0, 10.0), 0.0);
+        let base = fcma_ui::glass::GlassParams::dark((10.0, 10.0), 0.0);
         let Ok(popup) = Popup::new(
             &self.comp,
-            w!("AzrStageStrip"),
+            w!("FCMAStageStrip"),
             Some(strip_proc),
             WINDOW_EX_STYLE(0),
             prefs::apply(base, &look),
@@ -954,7 +954,7 @@ impl St {
             }
         }
         let comp = self.comp.clone();
-        let (sw, sh) = azr_platform::sys::screen_size();
+        let (sw, sh) = fcma_platform::sys::screen_size();
         let mut ars: HashMap<String, f32> = self
             .shots
             .iter()
@@ -1317,7 +1317,8 @@ impl St {
             }
         }
         let overlap = if strip.right {
-            (r.right as f32) > azr_platform::sys::screen_size().0 as f32 - strip.w + 6.0 * strip.dpi
+            (r.right as f32)
+                > fcma_platform::sys::screen_size().0 as f32 - strip.w + 6.0 * strip.dpi
         } else {
             (r.left as f32) < strip.w - 6.0 * strip.dpi
         };
@@ -1506,7 +1507,7 @@ fn title_surface(
     i32,
     i32,
 )> {
-    use azr_platform::text::{measure, render, Style};
+    use fcma_platform::text::{measure, render, Style};
     let stem = std::path::Path::new(app)
         .file_stem()?
         .to_string_lossy()

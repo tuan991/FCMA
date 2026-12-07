@@ -1,9 +1,9 @@
-use azr_core::dock::items::{name_from_path, Pin};
+use fcma_core::dock::items::{name_from_path, Pin};
 use std::io::Write;
 use std::path::Path;
 
 pub fn name_for(path: &str) -> String {
-    let n = azr_platform::wins::names::friendly(path);
+    let n = fcma_platform::wins::names::friendly(path);
     if n.is_empty() {
         name_from_path(path)
     } else {

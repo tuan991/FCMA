@@ -1,9 +1,9 @@
 use crate::prefs;
-use azr_platform::wins::park;
-use azr_platform::wins::{enumerate, focus, snapshot, tracker};
-use azr_platform::{log, sys};
-use azr_ui::gfx::Gfx;
-use azr_ui::host::{attach, Host, Surface};
+use fcma_platform::wins::park;
+use fcma_platform::wins::{enumerate, focus, snapshot, tracker};
+use fcma_platform::{log, sys};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::host::{attach, Host, Surface};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -107,7 +107,7 @@ pub fn init(host: &Host) -> windows_core::Result<()> {
     restore_all();
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrFx");
+        let class = w!("FCMAFx");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: hi,
@@ -123,7 +123,7 @@ pub fn init(host: &Host) -> windows_core::Result<()> {
                 | WS_EX_TRANSPARENT
                 | WS_EX_LAYERED,
             class,
-            w!("Azr-fx"),
+            w!("FCMA-fx"),
             WS_POPUP,
             0,
             0,
@@ -558,7 +558,7 @@ impl Fx {
         icon: (i32, i32, i32, i32),
         reverse: bool,
     ) -> windows_core::Result<()> {
-        use azr_core::genie::{self, Rect as GRect};
+        use fcma_core::genie::{self, Rect as GRect};
         if let Some(old) = self.genie.take() {
             let _ = self.surface.root.Children()?.Remove(&old);
         }
@@ -669,7 +669,7 @@ impl Fx {
         let result = Arc::clone(&self.capture);
         let ctl = self.hwnd.0 as isize;
         self.capture_pending = std::thread::Builder::new()
-            .name("Azr-window-preview".into())
+            .name("FCMA-window-preview".into())
             .spawn(move || {
                 let shot = snapshot::capture(h, 1).filter(|shot| !crate::stage::blank(&shot.bmp));
                 *result.lock().unwrap_or_else(|e| e.into_inner()) = shot.map(|shot| (h, shot));
@@ -831,7 +831,7 @@ impl Fx {
         }
         unsafe {
             let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-            let class = w!("AzrShadow");
+            let class = w!("FCMAShadow");
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(shadow_proc),
                 hInstance: hi,
@@ -845,7 +845,7 @@ impl Fx {
                     | WS_EX_TRANSPARENT
                     | WS_EX_LAYERED,
                 class,
-                w!("Azr-shadow"),
+                w!("FCMA-shadow"),
                 WS_POPUP,
                 0,
                 0,

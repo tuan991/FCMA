@@ -88,7 +88,7 @@ fn in_use(path: &str) -> bool {
 }
 
 pub fn active() -> Vec<InUse> {
-    if let Ok(t) = std::env::var("AZR_TEST_INUSE") {
+    if let Ok(t) = std::env::var("FCMA_TEST_INUSE") {
         return t
             .split(';')
             .filter_map(|e| e.split_once(':'))

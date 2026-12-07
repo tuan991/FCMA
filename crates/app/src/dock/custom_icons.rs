@@ -1,6 +1,6 @@
 use crate::paths;
-use azr_core::dock::items::key_of;
-use azr_platform::{icons, log};
+use fcma_core::dock::items::key_of;
+use fcma_platform::{icons, log};
 use std::path::PathBuf;
 
 fn list_path() -> PathBuf {
@@ -65,7 +65,7 @@ pub fn set(app: &str, image: &str) -> bool {
         return false;
     }
     let dest_s = dest.to_string_lossy().to_string();
-    if azr_platform::wic::decode_file_fit(&dest_s, 16).is_none() {
+    if fcma_platform::wic::decode_file_fit(&dest_s, 16).is_none() {
         let _ = std::fs::remove_file(&dest);
         return false;
     }

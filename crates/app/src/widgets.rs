@@ -1,12 +1,12 @@
 use crate::dock::menu::{Item as MItem, Menu, MENU_CLOSE, MENU_PICK};
 use crate::popup::Popup;
 use crate::{motion, paths, prefs};
-use azr_core::island::calendar;
-use azr_core::widgets::{self, Category, Kind, Placed};
-use azr_platform::text::{measure, render, render_icon, Style};
-use azr_platform::{launch, log, sys, time};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassParams, Tier};
+use fcma_core::island::calendar;
+use fcma_core::widgets::{self, Category, Kind, Placed};
+use fcma_platform::text::{measure, render, render_icon, Style};
+use fcma_platform::{launch, log, sys, time};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassParams, Tier};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -37,7 +37,7 @@ const CMD_REMOVE: usize = 2;
 const MARGIN: f32 = 26.0;
 const RADIUS: f32 = 32.0;
 const PREVIEW: f32 = 0.6;
-const DEFAULT_LAYOUT: &str = "# Azr default widget layout";
+const DEFAULT_LAYOUT: &str = "# FCMA default widget layout";
 const RED: [u8; 3] = [255, 59, 48];
 const ORANGE: [u8; 3] = [255, 149, 0];
 const GREEN: [u8; 3] = [52, 199, 89];
@@ -88,11 +88,11 @@ struct Gallery {
 #[derive(Clone, Copy, PartialEq)]
 struct WidgetAppearance {
     style: u8,
-    lang: azr_core::i18n::Lang,
+    lang: fcma_core::i18n::Lang,
     clock_24h: bool,
     accent: u8,
-    dock: azr_core::settings::Look,
-    gallery: azr_core::settings::Look,
+    dock: fcma_core::settings::Look,
+    gallery: fcma_core::settings::Look,
 }
 
 impl WidgetAppearance {
@@ -157,7 +157,7 @@ fn col(rgb: [u8; 3], a: u8) -> Color {
     }
 }
 
-fn recolor(b: &azr_platform::icons::Bitmap, rgb: [u8; 3]) -> Vec<u8> {
+fn recolor(b: &fcma_platform::icons::Bitmap, rgb: [u8; 3]) -> Vec<u8> {
     let mut out = b.bgra.clone();
     for px in out.chunks_exact_mut(4) {
         let a = px[3] as u32;
@@ -181,7 +181,7 @@ fn hit(r: Rect, x: f32, y: f32) -> bool {
 }
 
 fn en() -> bool {
-    prefs::get().lang == azr_core::i18n::Lang::En
+    prefs::get().lang == fcma_core::i18n::Lang::En
 }
 
 fn month_label(m: u32) -> String {
@@ -296,7 +296,7 @@ fn palette(kind: Kind) -> (Option<Color>, [u8; 3]) {
 pub fn init(comp: &Compositor, first_launch: bool) -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrWidgetsCtl");
+        let class = w!("FCMAWidgetsCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -306,7 +306,7 @@ pub fn init(comp: &Compositor, first_launch: bool) -> windows_core::Result<()> {
         let ctl = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-widgets"),
+            w!("FCMA-widgets"),
             WS_POPUP,
             0,
             0,
@@ -561,7 +561,7 @@ impl Mgr {
         };
         let mut popup = Popup::new(
             &self.comp,
-            w!("AzrWidget"),
+            w!("FCMAWidget"),
             Some(widget_proc),
             WINDOW_EX_STYLE(0),
             glass,
@@ -862,7 +862,7 @@ impl Mgr {
 
     fn shadow(&self, p: &ContainerVisual, w: f32, h: f32, radius: f32, op: f32) {
         let d = self.dpi;
-        let s = azr_core::notch::shade::rounded(radius, 16.0 * d, 5.0 * d);
+        let s = fcma_core::notch::shade::rounded(radius, 16.0 * d, 5.0 * d);
         let Some(gfx) = self.gfx.as_ref() else { return };
         let go = || -> windows_core::Result<()> {
             let surf = gfx.surface_from_bgra(s.w, s.h, &s.bgra)?;
@@ -1013,7 +1013,7 @@ impl Mgr {
                     0,
                     1.0,
                 );
-                let labels = azr_core::i18n::weekday_labels(
+                let labels = fcma_core::i18n::weekday_labels(
                     prefs::get().lang,
                     !en(),
                     calendar::weekday_labels(!en()),
@@ -1428,7 +1428,7 @@ impl Mgr {
             let base = GlassParams::dark((10.0, 10.0), 0.0);
             self.slot = Popup::new(
                 &self.comp,
-                w!("AzrWidgetSlot"),
+                w!("FCMAWidgetSlot"),
                 Some(slot_proc),
                 WS_EX_TRANSPARENT,
                 base,
@@ -1716,7 +1716,7 @@ impl Mgr {
         glass.blur_sigma = glass.blur_sigma.max(22.0);
         let Ok(mut popup) = Popup::new_with(
             &self.comp,
-            w!("AzrWidgetGallery"),
+            w!("FCMAWidgetGallery"),
             Some(gallery_proc),
             WINDOW_EX_STYLE(0),
             glass,
@@ -1800,7 +1800,7 @@ impl Mgr {
                 let _ = DestroyWindow(g.popup.hwnd);
             }
             self.cache.clear();
-            azr_platform::sys::trim_later(5000);
+            fcma_platform::sys::trim_later(5000);
         }
     }
 

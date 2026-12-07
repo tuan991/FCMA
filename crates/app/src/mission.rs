@@ -1,11 +1,11 @@
 use crate::popup::Popup;
 use crate::prefs;
-use azr_core::mission::{grid, Rect};
-use azr_platform::icons::{self, Bitmap};
-use azr_platform::log;
-use azr_platform::text::{measure, render, Style};
-use azr_platform::wins::{enumerate, focus, snapshot, thumbnail, tracker};
-use azr_ui::gfx::Gfx;
+use fcma_core::mission::{grid, Rect};
+use fcma_platform::icons::{self, Bitmap};
+use fcma_platform::log;
+use fcma_platform::text::{measure, render, Style};
+use fcma_platform::wins::{enumerate, focus, snapshot, thumbnail, tracker};
+use fcma_ui::gfx::Gfx;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
@@ -58,7 +58,7 @@ impl FramePump {
         let target = hwnd.0 as isize;
         let period = Duration::from_secs_f64(1.0 / f64::from(refresh_hz.clamp(30, 360)));
         std::thread::Builder::new()
-            .name("azr-overview-frames".into())
+            .name("fcma-overview-frames".into())
             .spawn(move || {
                 let end = start + duration;
                 let mut next = start + period;
@@ -148,7 +148,7 @@ const CLOSE_DESIGN_HEIGHT: f32 = 24.0;
 
 struct CloseButton {
     hwnd: HWND,
-    surface: azr_ui::host::Surface,
+    surface: fcma_ui::host::Surface,
     plate: ShapeVisual,
     glow: ShapeVisual,
     glyph: ShapeVisual,
@@ -280,7 +280,7 @@ impl CloseButton {
             glyph.Shapes()?.Append(&stroke)?;
         }
 
-        let class = w!("AzrMissionClose");
+        let class = w!("FCMAMissionClose");
         let instance = HINSTANCE(unsafe { GetModuleHandleW(None)? }.0);
         unsafe {
             RegisterClassW(&WNDCLASSW {
@@ -307,7 +307,7 @@ impl CloseButton {
             )?
         };
         let result = (|| {
-            let surface = azr_ui::host::attach(comp, hwnd, (1.0, 1.0))?;
+            let surface = fcma_ui::host::attach(comp, hwnd, (1.0, 1.0))?;
             let children = surface.root.Children()?;
             for visual in [&plate, &glow, &glyph] {
                 visual.SetSize(size)?;
@@ -475,7 +475,7 @@ fn recolor(b: &Bitmap, rgb: [u8; 3]) -> Vec<u8> {
 pub fn init(comp: &Compositor) -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrMissionCtl");
+        let class = w!("FCMAMissionCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -485,7 +485,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
         let _hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-mc-ctl"),
+            w!("FCMA-mc-ctl"),
             WS_POPUP,
             0,
             0,
@@ -626,7 +626,7 @@ pub fn commit_switch() {
             dismiss_switch();
             switched || focus::force_foreground(hwnd)
         };
-        if std::env::var_os("AZR_UI_TIMINGS").is_some() {
+        if std::env::var_os("FCMA_UI_TIMINGS").is_some() {
             log::line(
                 "overview",
                 &format!("switch target={hwnd} activated={activated}"),
@@ -683,7 +683,7 @@ pub fn close() {
             let _ = DestroyWindow(h);
         }
         if !was_switcher {
-            azr_platform::sys::trim_later(5000);
+            fcma_platform::sys::trim_later(5000);
         }
     }
 }
@@ -910,10 +910,10 @@ fn create(comp: &Compositor, switch_only: bool) -> windows_core::Result<Option<B
         look.blur_sigma = look.blur_sigma.clamp(12.0, 20.0);
         look.tint = [72, 16, 20, 30];
     }
-    let base = azr_ui::glass::GlassParams::dark((10.0, 10.0), radius);
+    let base = fcma_ui::glass::GlassParams::dark((10.0, 10.0), radius);
     let mut popup = Popup::new_with(
         comp,
-        w!("AzrMission"),
+        w!("FCMAMission"),
         Some(mc_proc),
         WINDOW_EX_STYLE(0),
         prefs::apply(base, &look),
@@ -924,8 +924,8 @@ fn create(comp: &Compositor, switch_only: bool) -> windows_core::Result<Option<B
         let strip = switch_strip(screen, dpi);
         popup.panel.set_rect(strip.x, strip.y, strip.w, strip.h)?;
     }
-    if !azr_platform::sys::conditions().transparency {
-        popup.panel.set_tier(azr_ui::glass::Tier::Solid)?;
+    if !fcma_platform::sys::conditions().transparency {
+        popup.panel.set_tier(fcma_ui::glass::Tier::Solid)?;
     }
     let dst = popup.hwnd.0 as isize;
 
@@ -1033,7 +1033,7 @@ fn create(comp: &Compositor, switch_only: bool) -> windows_core::Result<Option<B
         tiles,
         t0: Instant::now(),
         refresh_hz: display.refresh_hz(),
-        intervals: std::env::var_os("AZR_FRAME_LOG").map(|_| Vec::with_capacity(24)),
+        intervals: std::env::var_os("FCMA_FRAME_LOG").map(|_| Vec::with_capacity(24)),
         last_tick: None,
         frames: None,
         done: false,
@@ -1510,7 +1510,7 @@ impl Mc {
     }
 
     fn draw_desktop_strip(&mut self) {
-        use azr_platform::vdesk::{desktop_list, window_desktops};
+        use fcma_platform::vdesk::{desktop_list, window_desktops};
 
         let (desktops, current) = desktop_list();
         self.cur_desk = current;
@@ -1708,7 +1708,7 @@ impl Mc {
             return;
         }
         let d = self.dpi;
-        let (names, cur) = azr_platform::vdesk::list();
+        let (names, cur) = fcma_platform::vdesk::list();
         self.cur_desk = cur;
         let n = names.len() as f32;
         let sw = self.popup.rect.2 as f32;
@@ -1984,7 +1984,7 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
 }
 
 fn desktop_action(action: Result<i32, ()>) {
-    use azr_platform::keys::{chord, CTRL, WIN};
+    use fcma_platform::keys::{chord, CTRL, WIN};
     match action {
         Err(()) => chord(&[WIN, CTRL, 0x44]),
         Ok(delta) => {
@@ -2010,7 +2010,7 @@ fn force_quit(window: isize, pid: u32, path: String, title: String) {
         if MessageBoxW(
             None,
             &prompt,
-            w!("Azr"),
+            w!("FCMA"),
             MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_SETFOREGROUND,
         ) != IDYES
         {
@@ -2018,8 +2018,8 @@ fn force_quit(window: isize, pid: u32, path: String, title: String) {
         }
         let mut current_pid = 0;
         GetWindowThreadProcessId(HWND(window as *mut _), Some(&mut current_pid));
-        if current_pid == pid && azr_platform::process::force_quit_windows(&[window], &path) == 0 {
-            let _ = MessageBoxW(None, &error, w!("Azr"), MB_OK | MB_ICONWARNING);
+        if current_pid == pid && fcma_platform::process::force_quit_windows(&[window], &path) == 0 {
+            let _ = MessageBoxW(None, &error, w!("FCMA"), MB_OK | MB_ICONWARNING);
         }
     });
 }
@@ -2135,7 +2135,7 @@ unsafe extern "system" fn mc_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let (x, y) = pointer_position(lp);
             let target = with_mc(|m| {
                 let tile = m.close_hit(x, y)?;
-                azr_platform::process::force_quit_supported_image(&tile.path)
+                fcma_platform::process::force_quit_supported_image(&tile.path)
                     .then(|| (tile.hwnd, tile.pid, tile.path.clone(), tile.title.clone()))
             })
             .flatten();

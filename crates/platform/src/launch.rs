@@ -13,7 +13,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 fn off_thread(job: impl FnOnce() + Send + 'static) {
     let spawned = std::thread::Builder::new()
-        .name("Azr-launch".into())
+        .name("FCMA-launch".into())
         .spawn(move || {
             use windows::Win32::System::Com::{
                 CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
@@ -79,7 +79,7 @@ pub fn file_properties(path: &str) {
         return;
     };
     // The shell property sheet can belong to its calling STA. Keep it on
-    // Azr's existing UI message loop so the window survives the invocation.
+    // FCMA's existing UI message loop so the window survives the invocation.
     let show = || unsafe {
         let shell: IShellDispatch = CoCreateInstance(&Shell, None, CLSCTX_INPROC_SERVER)?;
         let directory = BSTR::from(directory.to_string_lossy().as_ref());
@@ -419,12 +419,12 @@ mod tests {
 
     #[test]
     fn shell_dispatch_keeps_query_strings_and_requests_a_visible_window() {
-        let url = HSTRING::from("https://example.com/?from=azr");
+        let url = HSTRING::from("https://example.com/?from=fcma");
         let command = shell_options(&url, None);
         assert_eq!(command.nShow, SW_SHOWNORMAL.0);
         assert_eq!(
             unsafe { command.lpFile.to_string() }.unwrap(),
-            "https://example.com/?from=azr"
+            "https://example.com/?from=fcma"
         );
         let parameters = HSTRING::from(r#"/select,"C:\Example.txt""#);
         let command = shell_options(&url, Some(&parameters));

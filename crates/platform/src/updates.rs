@@ -2,7 +2,7 @@
 mod tests {
     use super::*;
 
-    const WINDOWS_11: &str = "Azr-Setup-Windows11-x64.exe";
+    const WINDOWS_11: &str = "FCMA-Setup-Windows11-x64.exe";
 
     fn metadata(tag: &str, name: &str, digest: &str) -> Vec<u8> {
         format!(
@@ -17,10 +17,12 @@ mod tests {
         let json = metadata("v0.1.10", WINDOWS_11, &digest);
         let update = newer(&json, "0.1.8", WINDOWS_11).unwrap().unwrap();
         assert_eq!(update.tag, "v0.1.10");
-        assert!(update.url.ends_with("/v0.1.10/Azr-Setup-Windows11-x64.exe"));
+        assert!(update
+            .url
+            .ends_with("/v0.1.10/FCMA-Setup-Windows11-x64.exe"));
         assert!(newer(&json, "0.1.10", WINDOWS_11).unwrap().is_none());
         assert!(newer(&json, "0.1.11", WINDOWS_11).unwrap().is_none());
-        assert!(newer(&json, "0.1.8", "Azr-Setup-Windows10-x64.exe").is_err());
+        assert!(newer(&json, "0.1.8", "FCMA-Setup-Windows10-x64.exe").is_err());
         assert!(newer(
             &metadata("v0.1.10-rc.1", WINDOWS_11, &digest),
             "0.1.8",
@@ -57,8 +59,8 @@ use windows::core::w;
 use windows::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ};
 use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
 
-const LATEST: &str = "https://api.github.com/repos/Ericismee/Azr/releases/latest";
-const DOWNLOADS: &str = "https://github.com/Ericismee/Azr/releases/download";
+const LATEST: &str = "https://api.github.com/repos/tuan991/FCMA/releases/latest";
+const DOWNLOADS: &str = "https://github.com/tuan991/FCMA/releases/download";
 const MAX_INSTALLER: usize = 64 * 1024 * 1024;
 
 #[derive(Clone, Debug)]
@@ -155,8 +157,8 @@ pub fn check(current: &str) -> Result<Option<Update>, String> {
         .parse::<u32>()
         .map_err(|e| e.to_string())?;
     let installer = match build {
-        22000.. => "Azr-Setup-Windows11-x64.exe",
-        19045.. => "Azr-Setup-Windows10-x64.exe",
+        22000.. => "FCMA-Setup-Windows11-x64.exe",
+        19045.. => "FCMA-Setup-Windows10-x64.exe",
         _ => return Err("Unsupported Windows version".into()),
     };
     newer(&fetch(LATEST, 1024 * 1024, "15")?, current, installer)
@@ -191,7 +193,7 @@ fn fetch(url: &str, limit: usize, seconds: &str) -> Result<Vec<u8>, String> {
             "--max-filesize",
             &limit.to_string(),
             "--user-agent",
-            "Azr-Updater",
+            "FCMA-Updater",
             url,
         ])
         .output()
@@ -218,9 +220,9 @@ impl Update {
             .map_err(|e| e.to_string())?
             .as_nanos();
         let folder =
-            std::env::temp_dir().join(format!("Azr-update-{}-{stamp}", std::process::id()));
+            std::env::temp_dir().join(format!("FCMA-update-{}-{stamp}", std::process::id()));
         std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
-        let setup = folder.join("Azr-Setup.exe");
+        let setup = folder.join("FCMA-Setup.exe");
         let mut destination = OsString::from("/DIR=");
         destination.push(install_dir);
         let started = (|| -> io::Result<()> {
@@ -233,7 +235,7 @@ impl Update {
             drop(file);
             Command::new(&setup)
                 .args([
-                    "/AZRUPDATE",
+                    "/FCMAUPDATE",
                     "/SP-",
                     "/SILENT",
                     "/NORESTART",

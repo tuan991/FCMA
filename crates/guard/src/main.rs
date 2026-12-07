@@ -6,6 +6,6 @@ fn main() {
         return;
     };
     if let Ok(pid) = pid.to_string_lossy().parse() {
-        azr_platform::shell::recovery::wait_and_restore(pid, std::path::Path::new(&marker));
+        fcma_platform::shell::recovery::wait_and_restore(pid, std::path::Path::new(&marker));
     }
 }

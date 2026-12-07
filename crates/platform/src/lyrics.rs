@@ -1,4 +1,4 @@
-use azr_core::notch::lrclib::{self, Track};
+use fcma_core::notch::lrclib::{self, Track};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -115,7 +115,7 @@ fn http_get(url: &str) -> Option<(i32, String)> {
     let client = HttpClient::Create(&filter).ok()?;
     if let Ok(h) = client.DefaultRequestHeaders() {
         if let Ok(ua) = h.UserAgent() {
-            let _ = ua.TryParseAdd(&HSTRING::from(concat!("Azr/", env!("CARGO_PKG_VERSION"))));
+            let _ = ua.TryParseAdd(&HSTRING::from(concat!("FCMA/", env!("CARGO_PKG_VERSION"))));
         }
     }
     let op = client
@@ -303,7 +303,7 @@ mod tests {
 
     #[test]
     fn hardened_oversized_local_lyrics_are_rejected() {
-        let dir = std::env::temp_dir().join(format!("Azr-bounded-lyrics-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("FCMA-bounded-lyrics-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("large.lrc"), vec![b'x'; 1_048_577]).unwrap();
         let t = Track {
@@ -316,7 +316,7 @@ mod tests {
 
     #[test]
     fn local_lrc_is_found_case_insensitively_and_names_are_file_safe() {
-        let dir = std::env::temp_dir().join(format!("Azr-lyrics-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("FCMA-lyrics-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         std::fs::write(dir.join("coldplay - clocks.LRC"), "[00:01.00]Lights go out").unwrap();
         let t = Track {

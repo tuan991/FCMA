@@ -1,4 +1,4 @@
-use azr_core::notch::state::motion;
+use fcma_core::notch::state::motion;
 
 // Simulate a unit spring step: visible expansion should be progressive, settle
 // within half a second, and avoid a pronounced rubber-band overshoot.

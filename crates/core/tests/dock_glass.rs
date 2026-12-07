@@ -1,4 +1,4 @@
-use azr_core::{
+use fcma_core::{
     iconplate,
     settings::{self, Settings},
 };

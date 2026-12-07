@@ -6,7 +6,7 @@ pub fn wait_and_restore(pid: u32, marker: &Path) {
     if pid == 0 || !taskbar::read_marker(marker).is_some_and(|entry| entry.pid == pid) {
         return;
     }
-    crate::log::init(marker.with_file_name("Azr-guard.log"));
+    crate::log::init(marker.with_file_name("FCMA-guard.log"));
     crate::log::line("guard", &format!("menunggu pid {pid}"));
 
     if wait_for_exit(pid) == WaitOutcome::Unknown {

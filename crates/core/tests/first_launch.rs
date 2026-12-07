@@ -1,17 +1,17 @@
-use azr_core::dock::layout::{layout, Metrics, Slot};
-use azr_core::i18n::Lang;
-use azr_core::settings::{Behavior, Settings, Theme};
-use azr_core::widgets::{self, Kind};
+use fcma_core::dock::layout::{layout, Metrics, Slot};
+use fcma_core::i18n::Lang;
+use fcma_core::settings::{Behavior, Settings, Theme};
+use fcma_core::widgets::{self, Kind};
 
 #[test]
 fn fresh_settings_match_the_desktop_preset_without_changing_legacy_defaults() {
     let fresh = Settings::first_launch();
-    assert_eq!(fresh.lang, Lang::En);
+    assert_eq!(fresh.lang, Lang::Vi);
     assert_eq!(fresh.theme, Theme::Dark);
     assert_eq!(fresh.dock, Behavior::Smart);
     assert_eq!(
         (fresh.dock_size, fresh.dock_opacity, fresh.dock_hide_delay),
-        (38, 19, 3)
+        (38, 32, 3)
     );
     assert_eq!(
         (fresh.widget_style, fresh.launchpad_icon, fresh.main_display),

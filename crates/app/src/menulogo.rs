@@ -1,5 +1,5 @@
 use crate::paths;
-use azr_platform::icons::Bitmap;
+use fcma_platform::icons::Bitmap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -90,7 +90,7 @@ fn set_image(stem: &str, src: &str) -> bool {
         return false;
     }
     drop(staged);
-    let valid = azr_platform::wic::decode_logo_file_fit(&temp.to_string_lossy(), 32).is_some();
+    let valid = fcma_platform::wic::decode_logo_file_fit(&temp.to_string_lossy(), 32).is_some();
     if !valid || std::fs::rename(&temp, image_file(stem, &ext)).is_err() {
         let _ = std::fs::remove_file(temp);
         return false;
@@ -110,8 +110,8 @@ pub fn reset() {
 }
 
 pub fn original_bitmap(px: u32) -> Option<Bitmap> {
-    let bytes = include_bytes!("../../../assets/brand/azr-liquid-glass.png");
-    let image = azr_platform::wic::decode_square(bytes, (px * 4).max(64))?;
+    let bytes = include_bytes!("../../../assets/brand/fcma-liquid-glass.png");
+    let image = fcma_platform::wic::decode_square(bytes, (px * 4).max(64))?;
     Some(fit(trim(image), px, px))
 }
 
@@ -120,7 +120,7 @@ pub fn bitmap(px: u32) -> Option<Bitmap> {
         0 => None,
         2 => path()
             .and_then(|path| {
-                azr_platform::wic::decode_logo_file_fit(&path.to_string_lossy(), (px * 4).max(64))
+                fcma_platform::wic::decode_logo_file_fit(&path.to_string_lossy(), (px * 4).max(64))
             })
             .map(|image| fit(trim(image), px, px))
             .or_else(|| original_bitmap(px)),
@@ -298,12 +298,12 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("azr-logo-test-{}-{id}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("fcma-logo-test-{}-{id}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let previous = std::env::var_os("AZR_CONFIG_DIR");
-        std::env::set_var("AZR_CONFIG_DIR", &dir);
+        let previous = std::env::var_os("FCMA_CONFIG_DIR");
+        std::env::set_var("FCMA_CONFIG_DIR", &dir);
         let source =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/brand/azr-liquid-glass.png");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/brand/fcma-liquid-glass.png");
         let first = set(&source.to_string_lossy());
         let current = file_for("png");
         let second = set(&current.to_string_lossy());
@@ -313,9 +313,9 @@ mod tests {
         let rejected = !set(&bad.to_string_lossy());
         let after = std::fs::read(&current).ok();
         if let Some(value) = previous {
-            std::env::set_var("AZR_CONFIG_DIR", value);
+            std::env::set_var("FCMA_CONFIG_DIR", value);
         } else {
-            std::env::remove_var("AZR_CONFIG_DIR");
+            std::env::remove_var("FCMA_CONFIG_DIR");
         }
         unsafe {
             CoUninitialize();

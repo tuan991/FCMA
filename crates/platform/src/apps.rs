@@ -142,7 +142,7 @@ fn deduplicate(apps: &mut Vec<App>) {
         if app.path.is_empty() {
             return false;
         }
-        let path = azr_core::dock::items::key_of(&app.path);
+        let path = fcma_core::dock::items::key_of(&app.path);
         !paths.contains(&path) && names.insert(name_key(&app.name)) && paths.insert(path)
     });
     apps.sort_by_cached_key(|app| name_key(&app.name));
@@ -156,7 +156,7 @@ pub fn executable(path: &Path) -> bool {
 fn file_app(path: PathBuf) -> App {
     let path = path.to_string_lossy().into_owned();
     App {
-        name: azr_core::dock::items::name_from_path(&path),
+        name: fcma_core::dock::items::name_from_path(&path),
         path,
         listed: false,
     }

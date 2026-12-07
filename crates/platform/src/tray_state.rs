@@ -8,7 +8,7 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{GetWindowThreadProcessId, HICON};
 
-// Read the live tooltip even when Azr parks the taskbar. The optional Explorer
+// Read the live tooltip even when FCMA parks the taskbar. The optional Explorer
 // interface is the Windows 8+ tray notification interface used by Chromium.
 const EXPLORER_TRAY: GUID = GUID::from_u128(0x25dead04_1eac_4911_9e3a_ad0a4ab560fd);
 
@@ -66,7 +66,7 @@ pub fn tooltip(pids: &[u32]) -> Option<String> {
     let result = (|| unsafe {
         let tray: ExplorerTray = CoCreateInstance(&EXPLORER_TRAY, None, CLSCTX_ALL)
             .inspect_err(|error| {
-                if std::env::var_os("AZR_TRAY_DIAGNOSTICS").is_some() {
+                if std::env::var_os("FCMA_TRAY_DIAGNOSTICS").is_some() {
                     eprintln!("{error:?}");
                 }
             })

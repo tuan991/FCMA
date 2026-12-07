@@ -35,9 +35,9 @@ mod trayapps;
 mod updates;
 mod widgets;
 
-use azr_core::visibility::policy::Mode;
-use azr_platform::{log, shell::taskbar};
-use azr_ui::glass::Tier;
+use fcma_core::visibility::policy::Mode;
+use fcma_platform::{log, shell::taskbar};
+use fcma_ui::glass::Tier;
 use windows::core::{w, BOOL};
 use windows::Win32::Foundation::HINSTANCE;
 use windows::Win32::System::Console::{
@@ -118,7 +118,7 @@ fn parse_args() -> Args {
 
 fn release_all(why: &str) {
     log::line("exit", why);
-    azr_platform::shell::appbar::release();
+    fcma_platform::shell::appbar::release();
     log::line("exit", "appbar ok");
     fx::restore_all();
     log::line("exit", "fx ok");
@@ -145,7 +145,10 @@ fn main() {
     if raw.next().is_some_and(|arg| arg == "--taskbar-guard") {
         if let (Some(pid), Some(marker)) = (raw.next(), raw.next()) {
             if let Ok(pid) = pid.to_string_lossy().parse() {
-                azr_platform::shell::recovery::wait_and_restore(pid, std::path::Path::new(&marker));
+                fcma_platform::shell::recovery::wait_and_restore(
+                    pid,
+                    std::path::Path::new(&marker),
+                );
             }
         }
         return;
@@ -186,7 +189,7 @@ fn main() {
 
     let first_launch = prefs::init();
     let pref = prefs::get();
-    let host = match azr_ui::host::Host::new() {
+    let host = match fcma_ui::host::Host::new() {
         Ok(h) => h,
         Err(e) => {
             log::line("host", &format!("gagal: {e}"));
@@ -249,13 +252,14 @@ fn main() {
     if let Err(e) = launchpad::init(&host.compositor) {
         log::line("launchpad", &format!("gagal: {e}"));
     }
-    if azr_platform::cursors::recover_leftover(&paths::config_dir().join("cursors_replaced.flag")) {
+    if fcma_platform::cursors::recover_leftover(&paths::config_dir().join("cursors_replaced.flag"))
+    {
         log::line("cursor", "kursor sistem dipulihkan");
     }
     if let Err(e) = macshortcuts::init() {
         log::line("macshortcuts", &format!("gagal: {e}"));
     }
-    if let Err(e) = azr_platform::clipboard::init() {
+    if let Err(e) = fcma_platform::clipboard::init() {
         log::line("clipboard", &format!("gagal: {e}"));
     }
     if let Err(e) = spotlight::init(&host.compositor) {
@@ -282,7 +286,7 @@ fn main() {
     if let Err(e) = widgets::init(&host.compositor, first_launch) {
         log::line("widgets", &format!("gagal: {e}"));
     }
-    azr_platform::sys::trim_later(20_000);
+    fcma_platform::sys::trim_later(20_000);
     if args.open_widgets {
         widgets::open_gallery();
     }
@@ -328,7 +332,7 @@ fn main() {
     launchpad::shutdown();
     switcher::shutdown();
     stage::shutdown();
-    azr_platform::clipboard::shutdown();
+    fcma_platform::clipboard::shutdown();
     macshortcuts::shutdown();
     release_all("exit");
     unsafe {
@@ -340,10 +344,10 @@ fn main() {
     std::process::exit(0);
 }
 
-fn demo_surface(host: &azr_ui::host::Host) -> windows::core::Result<azr_ui::host::Surface> {
+fn demo_surface(host: &fcma_ui::host::Host) -> windows::core::Result<fcma_ui::host::Surface> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrDemo");
+        let class = w!("FCMADemo");
         unsafe extern "system" fn dp(
             h: windows::Win32::Foundation::HWND,
             m: u32,
@@ -363,7 +367,7 @@ fn demo_surface(host: &azr_ui::host::Host) -> windows::core::Result<azr_ui::host
         let hwnd = CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             class,
-            w!("azr-demo"),
+            w!("fcma-demo"),
             WS_POPUP | WS_VISIBLE,
             sw / 2 - w_ / 2,
             sh - 12 - h_,
@@ -375,10 +379,10 @@ fn demo_surface(host: &azr_ui::host::Host) -> windows::core::Result<azr_ui::host
             None,
         )?;
         let surface = host.attach(hwnd, (w_ as f32, h_ as f32))?;
-        azr_ui::glass::add_panel(
+        fcma_ui::glass::add_panel(
             &host.compositor,
             &surface.root,
-            azr_ui::glass::GlassParams::light((w_ as f32, h_ as f32), 24.0),
+            fcma_ui::glass::GlassParams::light((w_ as f32, h_ as f32), 24.0),
         )?;
         Ok(surface)
     }

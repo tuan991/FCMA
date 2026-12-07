@@ -1,4 +1,4 @@
-use azr_platform::icons::Bitmap;
+use fcma_platform::icons::Bitmap;
 
 pub fn bitmap(e: u32, rgb: (u8, u8, u8), alpha: u8, left: bool) -> Bitmap {
     let n = e as usize;

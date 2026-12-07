@@ -1,6 +1,6 @@
-use azr_platform::launch;
-use azr_platform::tray::TrayApp;
-use azr_platform::wins::{enumerate, focus};
+use fcma_platform::launch;
+use fcma_platform::tray::TrayApp;
+use fcma_platform::wins::{enumerate, focus};
 use std::collections::HashMap;
 use std::sync::Mutex;
 use windows::Win32::Foundation::HWND;
@@ -15,7 +15,7 @@ fn states() -> std::sync::MutexGuard<'static, Option<HashMap<isize, bool>>> {
 }
 
 pub fn list() -> Vec<TrayApp> {
-    let apps = azr_platform::tray::tray_apps(std::process::id());
+    let apps = fcma_platform::tray::tray_apps(std::process::id());
     let mut states = states();
     let map = states.get_or_insert_with(HashMap::new);
     for app in &apps {

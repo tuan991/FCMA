@@ -1,4 +1,4 @@
-use azr_core::marker::{Marker, Rect};
+use fcma_core::marker::{Marker, Rect};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
@@ -248,7 +248,7 @@ pub fn recover_leftover(path: &Path) -> bool {
     if m.pid != 0 && m.pid != std::process::id() && crate::process::is_alive(m.pid) {
         crate::log::line(
             "taskbar",
-            "marker dimiliki proses Azr lain yang masih hidup; tidak disentuh",
+            "marker dimiliki proses FCMA lain yang masih hidup; tidak disentuh",
         );
         return false;
     }

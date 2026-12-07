@@ -69,7 +69,7 @@ impl Strip {
     pub fn new(target: HWND, enter: u32, leave: u32) -> Result<Strip> {
         unsafe {
             let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-            let class = w!("AzrEdgeStrip");
+            let class = w!("FCMAEdgeStrip");
             REGISTER.call_once(|| {
                 RegisterClassW(&WNDCLASSW {
                     lpfnWndProc: Some(proc),
@@ -82,7 +82,7 @@ impl Strip {
             let hwnd = CreateWindowExW(
                 WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST,
                 class,
-                w!("azr-strip"),
+                w!("fcma-strip"),
                 WS_POPUP,
                 0,
                 0,

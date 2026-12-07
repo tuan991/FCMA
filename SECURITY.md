@@ -1,21 +1,7 @@
-# Security Policy
+# Security
 
-## Supported Versions
+FCMA 0.2 is an initial preview based on Azr. No long-term support schedule or response-time guarantee is established.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Report reproducible, non-sensitive defects in this repository's Issues. Do not post credentials, private files or exploit details publicly. For a sensitive vulnerability, use GitHub's private vulnerability reporting feature if it is enabled; otherwise contact the repository owner to agree on a private reporting channel.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Autostart, taskbar takeover, clipboard history, online lyrics and LAN file sharing are opt-in. LAN sharing uses unencrypted HTTP and should only be enabled on a trusted network. Builds are unsigned.

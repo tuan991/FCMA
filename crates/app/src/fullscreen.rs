@@ -1,4 +1,4 @@
-use azr_platform::wins::{focus, overlap, tracker};
+use fcma_platform::wins::{focus, overlap, tracker};
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{HWND, POINT};
@@ -122,7 +122,7 @@ pub fn poll() {
         crate::controlcenter::close_for_fullscreen();
         crate::soundmenu::close(false);
     }
-    azr_platform::log::line(
+    fcma_platform::log::line(
         "fullscreen",
         if fullscreen != 0 { "entered" } else { "left" },
     );

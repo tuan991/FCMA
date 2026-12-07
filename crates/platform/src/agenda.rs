@@ -119,7 +119,7 @@ fn fake(d: Date, today: Date) -> Option<Vec<Event>> {
 pub fn spawn(notify: impl Fn() + Send + 'static) -> Agenda {
     let (req_tx, req_rx) = channel::<Date>();
     let (ans_tx, ans_rx) = channel::<(Date, Option<Vec<Event>>)>();
-    let fake_mode = std::env::var_os("AZR_FAKE_CAL").is_some();
+    let fake_mode = std::env::var_os("FCMA_FAKE_CAL").is_some();
     std::thread::spawn(move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);

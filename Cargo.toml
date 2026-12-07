@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.11"
+version = "0.2.0"
 edition = "2021"
 license = "PolyForm-Noncommercial-1.0.0"
 publish = false
@@ -12,9 +12,9 @@ publish = false
 windows = "0.62"
 windows-core = "0.62"
 windows-numerics = "0.3"
-azr-core = { path = "crates/core" }
-azr-platform = { path = "crates/platform" }
-azr-ui = { path = "crates/ui" }
+fcma-core = { path = "crates/core" }
+fcma-platform = { path = "crates/platform" }
+fcma-ui = { path = "crates/ui" }
 
 [profile.release]
 opt-level = "s"

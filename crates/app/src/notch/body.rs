@@ -1,8 +1,8 @@
 use super::{ears, spring};
-use azr_core::settings::Material;
-use azr_platform::log;
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassPanel, GlassParams, Tier};
+use fcma_core::settings::Material;
+use fcma_platform::log;
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassPanel, GlassParams, Tier};
 use windows::UI::Color;
 use windows::UI::Composition::{
     CompositionBrush, CompositionDrawingSurface, CompositionObject, Compositor, ContainerVisual,
@@ -163,7 +163,7 @@ impl Body {
                 let base: CompositionBrush = if tier == Tier::Solid {
                     self.comp.CreateColorBrushWithColor(g.solid)?.cast()?
                 } else {
-                    azr_ui::glass::backdrop_blur_brush(&self.comp, g.blur_sigma, g.saturation)?
+                    fcma_ui::glass::backdrop_blur_brush(&self.comp, g.blur_sigma, g.saturation)?
                         .cast()?
                 };
                 let mb = self.comp.CreateMaskBrush()?;

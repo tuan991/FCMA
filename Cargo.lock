@@ -18,53 +18,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
-name = "azr-app"
-version = "0.1.11"
-dependencies = [
- "azr-core",
- "azr-platform",
- "azr-ui",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "windows-numerics",
-]
-
-[[package]]
-name = "azr-core"
-version = "0.1.11"
-
-[[package]]
-name = "azr-guard"
-version = "0.1.11"
-dependencies = [
- "azr-core",
- "azr-platform",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "azr-platform"
-version = "0.1.11"
-dependencies = [
- "azr-core",
- "serde",
- "serde_json",
- "sha2",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "wmi",
-]
-
-[[package]]
-name = "azr-ui"
-version = "0.1.11"
-dependencies = [
- "windows 0.62.2",
- "windows-core 0.62.2",
- "windows-numerics",
-]
-
-[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -140,6 +93,53 @@ checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 dependencies = [
  "block-buffer",
  "crypto-common",
+]
+
+[[package]]
+name = "fcma-app"
+version = "0.2.0"
+dependencies = [
+ "fcma-core",
+ "fcma-platform",
+ "fcma-ui",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "windows-numerics",
+]
+
+[[package]]
+name = "fcma-core"
+version = "0.2.0"
+
+[[package]]
+name = "fcma-guard"
+version = "0.2.0"
+dependencies = [
+ "fcma-core",
+ "fcma-platform",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "fcma-platform"
+version = "0.2.0"
+dependencies = [
+ "fcma-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "wmi",
+]
+
+[[package]]
+name = "fcma-ui"
+version = "0.2.0"
+dependencies = [
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "windows-numerics",
 ]
 
 [[package]]

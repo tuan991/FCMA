@@ -7,20 +7,20 @@ mod views;
 
 use crate::dock::menu::{Item as MItem, Menu, MENU_CLOSE, MENU_PICK};
 use crate::strip::Strip;
-use azr_core::island::calendar;
-use azr_core::island::timer::{Phase, Timer};
-use azr_core::notch::glance;
-use azr_core::notch::state::{self, motion, Event, Live, Look, Mode, OpenOn, Size, Tab, View};
-use azr_core::visibility::policy::{should_hide, Inputs, Mode as Vis};
-use azr_platform::loopback::{self, Loopback};
-use azr_platform::media::{self, ArtUpdate, Command, Media};
-use azr_platform::wins::{overlap, tracker};
-use azr_platform::{log, sys};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::Tier;
-use azr_ui::host::{Host, Surface};
 use body::Body;
 use draw::Painter;
+use fcma_core::island::calendar;
+use fcma_core::island::timer::{Phase, Timer};
+use fcma_core::notch::glance;
+use fcma_core::notch::state::{self, motion, Event, Live, Look, Mode, OpenOn, Size, Tab, View};
+use fcma_core::visibility::policy::{should_hide, Inputs, Mode as Vis};
+use fcma_platform::loopback::{self, Loopback};
+use fcma_platform::media::{self, ArtUpdate, Command, Media};
+use fcma_platform::wins::{overlap, tracker};
+use fcma_platform::{log, sys};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::Tier;
+use fcma_ui::host::{Host, Surface};
 use shadow::Shadow;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::time::Instant;
@@ -79,11 +79,11 @@ const T_TESTSEND: usize = 21;
 const SEND_IDLE: std::time::Duration = std::time::Duration::from_secs(15 * 60);
 
 struct SendSess {
-    server: azr_platform::sendsrv::Server,
+    server: fcma_platform::sendsrv::Server,
     qr: Option<CompositionDrawingSurface>,
     qr_px: f32,
     names: Vec<String>,
-    prog: azr_platform::sendsrv::Progress,
+    prog: fcma_platform::sendsrv::Progress,
     last: Instant,
     done_at: Option<Instant>,
 }
@@ -263,15 +263,15 @@ pub struct Notch {
     seek_drag: Option<(f32, f32, f32)>,
 
     album: String,
-    lyr_worker: azr_platform::lyrics::Lyrics,
-    lyr: Option<azr_core::notch::lyrics::Lyrics>,
+    lyr_worker: fcma_platform::lyrics::Lyrics,
+    lyr: Option<fcma_core::notch::lyrics::Lyrics>,
     lyr_state: LyrState,
     lyr_lrclib: bool,
     lyr_key: String,
     lyr_track: String,
     lyr_idx: Option<usize>,
 
-    shelf: azr_core::notch::shelf::Shelf,
+    shelf: fcma_core::notch::shelf::Shelf,
     shelf_icons: std::collections::HashMap<String, CompositionDrawingSurface>,
     dnd: drop::Shared,
     _drop_target: Option<windows::Win32::System::Ole::IDropTarget>,
@@ -280,13 +280,13 @@ pub struct Notch {
     menu: Option<Menu>,
     menu_item: Option<usize>,
     privacy: (bool, bool),
-    dl_watch: Option<azr_platform::dlwatch::Watch>,
-    dl: Option<azr_core::notch::download::Download>,
-    dl_done: Option<azr_core::notch::download::Download>,
+    dl_watch: Option<fcma_platform::dlwatch::Watch>,
+    dl: Option<fcma_core::notch::download::Download>,
+    dl_done: Option<fcma_core::notch::download::Download>,
     dl_icons: std::collections::HashMap<String, Option<CompositionDrawingSurface>>,
     cal_sel: i32,
-    agenda: Option<azr_platform::agenda::Agenda>,
-    cal_events: Option<(views::Date, Option<Vec<azr_platform::agenda::Event>>)>,
+    agenda: Option<fcma_platform::agenda::Agenda>,
+    cal_events: Option<(views::Date, Option<Vec<fcma_platform::agenda::Event>>)>,
     send: Option<SendSess>,
     send_err: bool,
     media_app: String,
@@ -308,7 +308,7 @@ impl Notch {
     pub fn create(host: &Host, opts: Options) -> windows_core::Result<HWND> {
         unsafe {
             let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-            let class = w!("AzrNotch");
+            let class = w!("FCMANotch");
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(proc),
                 hInstance: hi,
@@ -319,7 +319,7 @@ impl Notch {
             let hwnd = CreateWindowExW(
                 WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 class,
-                w!("Azr-notch"),
+                w!("FCMA-notch"),
                 WS_POPUP,
                 0,
                 0,
@@ -376,7 +376,7 @@ impl Notch {
                 hover_act: None,
                 regions: Vec::new(),
                 timer: Timer::new(
-                    std::env::var("AZR_TIMER_SECS")
+                    std::env::var("FCMA_TIMER_SECS")
                         .ok()
                         .and_then(|s| s.parse().ok())
                         .unwrap_or(25 * 60),
@@ -388,15 +388,15 @@ impl Notch {
                 glance_idx: 0,
                 media: {
                     let hw = hwnd.0 as isize;
-                    if std::env::var_os("AZR_NO_MEDIA").is_some() {
+                    if std::env::var_os("FCMA_NO_MEDIA").is_some() {
                         let (commands, _) = std::sync::mpsc::channel();
                         let (_, snapshots) = std::sync::mpsc::channel();
                         Media {
                             commands,
                             snapshots,
                         }
-                    } else if std::env::var_os("AZR_FAKE_MEDIA").is_some() {
-                        azr_platform::media_fake::spawn(move || post(hw, WM_MEDIA))
+                    } else if std::env::var_os("FCMA_FAKE_MEDIA").is_some() {
+                        fcma_platform::media_fake::spawn(move || post(hw, WM_MEDIA))
                     } else {
                         media::spawn(move || post(hw, WM_MEDIA))
                     }
@@ -418,7 +418,7 @@ impl Notch {
                 album: String::new(),
                 lyr_worker: {
                     let hw = hwnd.0 as isize;
-                    azr_platform::lyrics::spawn(
+                    fcma_platform::lyrics::spawn(
                         crate::paths::config_dir().join("lyrics"),
                         move || post(hw, WM_LYRICS),
                     )
@@ -429,7 +429,7 @@ impl Notch {
                 lyr_key: String::new(),
                 lyr_track: String::new(),
                 lyr_idx: None,
-                shelf: azr_core::notch::shelf::Shelf::new(24),
+                shelf: fcma_core::notch::shelf::Shelf::new(24),
                 shelf_icons: std::collections::HashMap::new(),
                 dnd: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
                 _drop_target: None,
@@ -469,7 +469,7 @@ impl Notch {
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             timer(hwnd, T_WINCHG, 1);
             timer(hwnd, T_START, 1600);
-            timer(hwnd, T_MINUTE, azr_platform::time::ms_to_next_minute());
+            timer(hwnd, T_MINUTE, fcma_platform::time::ms_to_next_minute());
             timer(hwnd, T_PRIVACY, 1500);
             with(hwnd, |d| {
                 d._drop_target = drop::register(hwnd, WM_DND, d.dnd.clone());
@@ -489,7 +489,7 @@ impl Notch {
                 d.sync_download_watch();
             });
             crate::prefs::listen(hwnd);
-            if std::env::var_os("AZR_TEST_SEND").is_some() {
+            if std::env::var_os("FCMA_TEST_SEND").is_some() {
                 timer(hwnd, T_TESTSEND, 2500);
             }
             log::line(
@@ -531,13 +531,13 @@ impl Notch {
             return;
         }
         self.send = None;
-        let en = crate::prefs::get().lang == azr_core::i18n::Lang::En;
+        let en = crate::prefs::get().lang == fcma_core::i18n::Lang::En;
         let hw = self.hwnd.0 as isize;
-        match azr_platform::sendsrv::start(&paths, en, move || post(hw, WM_SEND)) {
+        match fcma_platform::sendsrv::start(&paths, en, move || post(hw, WM_SEND)) {
             Ok(server) => {
                 let px = (86.0 * self.dpi).floor();
-                let qr = azr_core::qr::encode(&server.url).and_then(|m| {
-                    let bmp = azr_core::qr::render(&m, px as u32, 1);
+                let qr = fcma_core::qr::encode(&server.url).and_then(|m| {
+                    let bmp = fcma_core::qr::render(&m, px as u32, 1);
                     self.paint
                         .gfx
                         .surface_from_bgra(px as u32, px as u32, &bmp)
@@ -561,7 +561,7 @@ impl Notch {
                     qr,
                     qr_px: px,
                     names,
-                    prog: azr_platform::sendsrv::Progress {
+                    prog: fcma_platform::sendsrv::Progress {
                         total,
                         ..Default::default()
                     },
@@ -623,7 +623,7 @@ impl Notch {
             timer(
                 self.hwnd,
                 T_SENDDONE,
-                azr_core::notch::download::DONE_LINGER_MS,
+                fcma_core::notch::download::DONE_LINGER_MS,
             );
         } else if s.prog.active {
             s.done_at = None;
@@ -636,24 +636,24 @@ impl Notch {
     fn send_compact(&self) -> Option<(f32, bool)> {
         let s = self.send.as_ref()?;
         let done = s.done_at.is_some_and(|t| {
-            t.elapsed().as_millis() < azr_core::notch::download::DONE_LINGER_MS as u128
+            t.elapsed().as_millis() < fcma_core::notch::download::DONE_LINGER_MS as u128
         });
         (s.prog.active || done).then(|| {
             (
-                azr_core::notch::send::fraction(s.prog.sent, s.prog.total),
+                fcma_core::notch::send::fraction(s.prog.sent, s.prog.total),
                 done && !s.prog.active,
             )
         })
     }
 
     fn today() -> views::Date {
-        let t = azr_platform::time::local_now();
+        let t = fcma_platform::time::local_now();
         (t.year, t.month, t.day)
     }
 
     fn cal_date(&self) -> views::Date {
         let (y, m, d) = Self::today();
-        azr_core::island::calendar::add_days(y, m, d, self.cal_sel)
+        fcma_core::island::calendar::add_days(y, m, d, self.cal_sel)
     }
 
     fn ensure_events(&mut self) {
@@ -663,7 +663,7 @@ impl Notch {
         }
         if self.agenda.is_none() {
             let hw = self.hwnd.0 as isize;
-            self.agenda = Some(azr_platform::agenda::spawn(move || post(hw, WM_AGENDA)));
+            self.agenda = Some(fcma_platform::agenda::spawn(move || post(hw, WM_AGENDA)));
         }
         if let Some(a) = &self.agenda {
             let _ = a.requests.send(date);
@@ -688,13 +688,14 @@ impl Notch {
             return;
         }
         let px = (48.0 * self.dpi).round() as i32;
-        let bmp = azr_platform::icons::load(&format!("shell:AppsFolder\\{id}"), px).or_else(|| {
-            id.to_ascii_lowercase()
-                .ends_with(".exe")
-                .then(|| azr_platform::wins::enumerate::exe_path_of_running(&id))
-                .flatten()
-                .and_then(|p| azr_platform::icons::load(&p, px))
-        });
+        let bmp =
+            fcma_platform::icons::load(&format!("shell:AppsFolder\\{id}"), px).or_else(|| {
+                id.to_ascii_lowercase()
+                    .ends_with(".exe")
+                    .then(|| fcma_platform::wins::enumerate::exe_path_of_running(&id))
+                    .flatten()
+                    .and_then(|p| fcma_platform::icons::load(&p, px))
+            });
         let s = bmp.and_then(|b| self.paint.gfx.surface_from_bgra(b.w, b.h, &b.bgra).ok());
         self.app_icons.insert(id, s);
     }
@@ -703,7 +704,7 @@ impl Notch {
         let on = crate::prefs::get().notch_downloads;
         if on && self.dl_watch.is_none() {
             let hw = self.hwnd.0 as isize;
-            self.dl_watch = Some(azr_platform::dlwatch::spawn(move || post(hw, WM_DOWNLOAD)));
+            self.dl_watch = Some(fcma_platform::dlwatch::spawn(move || post(hw, WM_DOWNLOAD)));
         } else if !on && self.dl_watch.is_some() {
             self.dl_watch = None;
             self.dl = None;
@@ -715,7 +716,7 @@ impl Notch {
         let Some(w) = &self.dl_watch else { return };
         let mut changed = false;
         while let Ok(s) = w.snapshots.try_recv() {
-            self.dl = azr_core::notch::download::primary(&s.active).cloned();
+            self.dl = fcma_core::notch::download::primary(&s.active).cloned();
             if self.dl.is_some() {
                 self.dl_done = None;
             } else if let Some(f) = s.finished {
@@ -724,7 +725,7 @@ impl Notch {
                 timer(
                     self.hwnd,
                     T_DLDONE,
-                    azr_core::notch::download::DONE_LINGER_MS,
+                    fcma_core::notch::download::DONE_LINGER_MS,
                 );
             }
             changed = true;
@@ -738,7 +739,7 @@ impl Notch {
                 .unwrap_or_default();
             if !app.is_empty() && !self.dl_icons.contains_key(&app) {
                 let px = (44.0 * self.dpi).round() as i32;
-                let s = azr_platform::icons::load(&app, px)
+                let s = fcma_platform::icons::load(&app, px)
                     .and_then(|b| self.paint.gfx.surface_from_bgra(b.w, b.h, &b.bgra).ok());
                 self.dl_icons.insert(app, s);
             }
@@ -747,8 +748,8 @@ impl Notch {
     }
 
     fn download_view<'a>(
-        dl: &'a Option<azr_core::notch::download::Download>,
-        dl_done: &'a Option<azr_core::notch::download::Download>,
+        dl: &'a Option<fcma_core::notch::download::Download>,
+        dl_done: &'a Option<fcma_core::notch::download::Download>,
         icons: &'a std::collections::HashMap<String, Option<CompositionDrawingSurface>>,
         send: Option<(f32, bool)>,
     ) -> Option<views::DownloadView<'a>> {
@@ -769,7 +770,7 @@ impl Notch {
         };
         Some(views::DownloadView {
             icon: icons.get(&d.app).and_then(|s| s.as_ref()),
-            label: azr_core::notch::download::label(d),
+            label: fcma_core::notch::download::label(d),
             frac: d.percent.map(|p| p / 100.0),
             done,
             up: false,
@@ -782,7 +783,7 @@ impl Notch {
 
     fn glance_text(&self, item: glance::Item) -> String {
         let s = crate::prefs::get();
-        let now = azr_platform::time::local_now();
+        let now = fcma_platform::time::local_now();
         let lang = s.lang;
         match item {
             glance::Item::Greeting => {
@@ -801,7 +802,7 @@ impl Notch {
 
     fn sync_glance(&self) {
         if self.look == state::look(Mode::Rest, Some(state::Activity::Glance)) {
-            let ms = std::env::var("AZR_GLANCE_MS")
+            let ms = std::env::var("FCMA_GLANCE_MS")
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(glance::ROTATE_MS);
@@ -1030,7 +1031,7 @@ impl Notch {
                 } else {
                     format!("{} {}", crate::prefs::tr("Send"), views::count_text(n))
                 };
-                let frac = azr_core::notch::send::fraction(ss.prog.sent, ss.prog.total);
+                let frac = fcma_core::notch::send::fraction(ss.prog.sent, ss.prog.total);
                 let done = ss.done_at.is_some() && !ss.prog.active;
                 let status = if done {
                     format!("{} \u{2713}", crate::prefs::tr("Sent"))
@@ -1257,7 +1258,7 @@ impl Notch {
                     self.tint = None;
                 }
                 ArtUpdate::New(b) => {
-                    self.tint = azr_core::notch::tint::from_art(&b.bgra, b.w, b.h);
+                    self.tint = fcma_core::notch::tint::from_art(&b.bgra, b.w, b.h);
                     self.art = self.paint.gfx.surface_from_bgra(b.w, b.h, &b.bgra).ok();
                 }
             }
@@ -1286,20 +1287,20 @@ impl Notch {
             self.lyr_key.clear();
             return;
         }
-        let (title, artist) = azr_core::notch::lrclib::clean(&self.title, &self.artist);
-        let track = azr_core::notch::lrclib::Track {
+        let (title, artist) = fcma_core::notch::lrclib::clean(&self.title, &self.artist);
+        let track = fcma_core::notch::lrclib::Track {
             title,
             artist,
             album: self.album.clone(),
             duration_s: (self.dur_ms > 0).then(|| ((self.dur_ms + 500) / 1000) as u32),
         };
-        self.lyr_key = azr_core::notch::lrclib::cache_key(&track);
+        self.lyr_key = fcma_core::notch::lrclib::cache_key(&track);
         self.lyr_state = LyrState::Loading;
         let online = crate::prefs::get().lyrics_online;
         let _ = self
             .lyr_worker
             .requests
-            .send(azr_platform::lyrics::Request { track, online });
+            .send(fcma_platform::lyrics::Request { track, online });
     }
 
     fn on_lyrics(&mut self) {
@@ -1311,14 +1312,14 @@ impl Notch {
             got = true;
             let parsed = a
                 .text
-                .map(|t| azr_core::notch::lyrics::parse(&t))
+                .map(|t| fcma_core::notch::lyrics::parse(&t))
                 .filter(|l| !l.is_empty());
             self.lyr_state = if parsed.is_some() {
                 LyrState::Ready
             } else {
                 LyrState::Missing
             };
-            self.lyr_lrclib = a.source == azr_platform::lyrics::Source::Lrclib;
+            self.lyr_lrclib = a.source == fcma_platform::lyrics::Source::Lrclib;
             log::line(
                 "lirik",
                 &format!(
@@ -1529,8 +1530,8 @@ impl Notch {
             if self.shelf_icons.contains_key(&it.path) {
                 continue;
             }
-            let bmp = azr_platform::icons::thumbnail(&it.path, px)
-                .or_else(|| azr_platform::icons::load(&it.path, px));
+            let bmp = fcma_platform::icons::thumbnail(&it.path, px)
+                .or_else(|| fcma_platform::icons::load(&it.path, px));
             if let Some(b) = bmp {
                 if let Ok(s) = self.paint.gfx.surface_from_bgra(b.w, b.h, &b.bgra) {
                     self.shelf_icons.insert(it.path.clone(), s);
@@ -1648,10 +1649,10 @@ impl Notch {
             return;
         };
         match id {
-            1 => azr_platform::launch::open(&path),
-            2 => azr_platform::launch::run("explorer.exe", &format!("/select,\"{path}\"")),
+            1 => fcma_platform::launch::open(&path),
+            2 => fcma_platform::launch::run("explorer.exe", &format!("/select,\"{path}\"")),
             3 => {
-                let _ = azr_platform::clipboard::copy_text(&path);
+                let _ = fcma_platform::clipboard::copy_text(&path);
             }
             4 => {
                 self.shelf.remove(&path);
@@ -1676,7 +1677,7 @@ impl Notch {
 
     fn poll_privacy(&mut self) {
         if self.shown && !self.off {
-            let a = azr_platform::privacy::active();
+            let a = fcma_platform::privacy::active();
             let v = (a.iter().any(|u| !u.camera), a.iter().any(|u| u.camera));
             if v != self.privacy {
                 self.privacy = v;
@@ -1801,7 +1802,7 @@ impl Notch {
             Action::Seek(..) | Action::Zone(_) => {}
             Action::ShelfItem(i) => {
                 if let Some(it) = self.shelf.items().get(i) {
-                    azr_platform::launch::open(&it.path);
+                    fcma_platform::launch::open(&it.path);
                 }
             }
             Action::ShelfClear => {
@@ -1993,10 +1994,10 @@ impl Notch {
         self.reserved = on;
         if on {
             let strip = (34.0 * self.dpi).ceil() as i32;
-            let r = azr_platform::shell::appbar::reserve_top(self.hwnd, self.screen_w, strip);
+            let r = fcma_platform::shell::appbar::reserve_top(self.hwnd, self.screen_w, strip);
             log::line("appbar", &format!("atas strip={strip} hasil={r:?}"));
         } else {
-            azr_platform::shell::appbar::release_top();
+            fcma_platform::shell::appbar::release_top();
         }
     }
 
@@ -2190,7 +2191,7 @@ impl Notch {
             }
             T_TESTSEND => {
                 kill(self.hwnd, T_TESTSEND);
-                if let Ok(p) = std::env::var("AZR_TEST_SEND") {
+                if let Ok(p) = std::env::var("FCMA_TEST_SEND") {
                     self.start_send(p.split(';').map(|s| s.to_string()).collect());
                 }
             }
@@ -2213,7 +2214,11 @@ impl Notch {
                 } else if self.look.view == View::Compact(state::Activity::Glance) {
                     self.render();
                 }
-                timer(self.hwnd, T_MINUTE, azr_platform::time::ms_to_next_minute());
+                timer(
+                    self.hwnd,
+                    T_MINUTE,
+                    fcma_platform::time::ms_to_next_minute(),
+                );
             }
             T_HIDEWIN => {
                 if !self.shown {
@@ -2235,7 +2240,7 @@ fn after_drop(paths: &[String], zone: usize) {
         return;
     }
     if zone == 2 {
-        let Some(dir) = azr_platform::pick::folder(crate::prefs::tr("Copy to folder")) else {
+        let Some(dir) = fcma_platform::pick::folder(crate::prefs::tr("Copy to folder")) else {
             return;
         };
         let from: Vec<u16> = paths

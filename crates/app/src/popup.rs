@@ -1,5 +1,5 @@
-use azr_ui::glass::{GlassPanel, GlassParams};
-use azr_ui::host::{attach, Surface};
+use fcma_ui::glass::{GlassPanel, GlassParams};
+use fcma_ui::host::{attach, Surface};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HINSTANCE, HWND, POINT, RECT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -291,7 +291,7 @@ pub(crate) fn work_area_at(point: POINT) -> RECT {
             return info.rcWork;
         }
     }
-    let (right, bottom) = azr_platform::sys::screen_size();
+    let (right, bottom) = fcma_platform::sys::screen_size();
     RECT {
         left: 0,
         top: 0,

@@ -1,6 +1,6 @@
-use azr_core::symbols::{self, Sym};
-use azr_platform::text::{self, Style};
-use azr_ui::gfx::Gfx;
+use fcma_core::symbols::{self, Sym};
+use fcma_platform::text::{self, Style};
+use fcma_ui::gfx::Gfx;
 use std::collections::HashMap;
 use windows::UI::Color;
 use windows::UI::Composition::{
@@ -211,7 +211,7 @@ impl Painter {
                     let d0 = ((yy + r) * w + r) * 4;
                     out[d0..d0 + bw * 4].copy_from_slice(&src[yy * bw * 4..(yy + 1) * bw * 4]);
                 }
-                azr_core::notch::typeset::box_blur(&mut out, w, h, r);
+                fcma_core::notch::typeset::box_blur(&mut out, w, h, r);
                 let sf = self.gfx.surface_from_bgra(w as u32, h as u32, &out).ok()?;
                 self.trim();
                 let v = (sf, w as i32, h as i32);
@@ -291,7 +291,7 @@ impl Painter {
         let surf = match hit {
             Some((s, _, _)) => s,
             None => {
-                let data = azr_core::notch::download::arc_bitmap(n, rp, wp, from, to, rgb, alpha);
+                let data = fcma_core::notch::download::arc_bitmap(n, rp, wp, from, to, rgb, alpha);
                 let sf = self.gfx.surface_from_bgra(n, n, &data).ok()?;
                 self.trim();
                 self.cache.insert(key, (sf.clone(), n as i32, n as i32));
@@ -380,7 +380,7 @@ impl Painter {
         let (surf, w, h) = match hit {
             Some(v) => v,
             None => {
-                let data = azr_core::logo::render_battery(bw, bh, pct, WHITE, fill);
+                let data = fcma_core::logo::render_battery(bw, bh, pct, WHITE, fill);
                 let Ok(s) = self.gfx.surface_from_bgra(bw, bh, &data) else {
                     return 0.0;
                 };

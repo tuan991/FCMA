@@ -1,7 +1,7 @@
 use crate::popup::Popup;
-use azr_platform::text::{measure, render, Style};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::GlassParams;
+use fcma_platform::text::{measure, render, Style};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::GlassParams;
 use std::collections::HashMap;
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
@@ -60,7 +60,13 @@ fn tail_bitmap(t: i32, c: Color) -> Vec<u8> {
 impl Tooltip {
     pub fn new(comp: &Compositor, dpi: f32, origin_x: i32, screen_w: i32) -> Result<Tooltip> {
         let glass = crate::prefs::glass((10.0, 10.0), 10.0, crate::prefs::Role::Dark);
-        let popup = Popup::new(comp, w!("AzrTooltip"), Some(proc), WS_EX_TRANSPARENT, glass)?;
+        let popup = Popup::new(
+            comp,
+            w!("FCMATooltip"),
+            Some(proc),
+            WS_EX_TRANSPARENT,
+            glass,
+        )?;
         let text = comp.CreateSpriteVisual()?;
         popup.content.Children()?.InsertAtTop(&text)?;
         let tail = comp.CreateSpriteVisual()?;
@@ -172,7 +178,7 @@ impl Tooltip {
         self.tail_surface = None;
     }
 
-    pub fn set_tier(&mut self, tier: azr_ui::glass::Tier) {
+    pub fn set_tier(&mut self, tier: fcma_ui::glass::Tier) {
         let _ = self.popup.panel.set_tier(tier);
     }
 

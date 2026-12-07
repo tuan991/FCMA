@@ -1,9 +1,9 @@
 use super::draw::{white, Anchor, Painter, WHITE};
 use crate::prefs::tr;
-use azr_core::island::timer::{format_mmss, Phase, Timer};
-use azr_core::notch::glance::Item;
-use azr_core::notch::state::{Activity, Look, Tab, View};
-use azr_core::symbols::Sym;
+use fcma_core::island::timer::{format_mmss, Phase, Timer};
+use fcma_core::notch::glance::Item;
+use fcma_core::notch::state::{Activity, Look, Tab, View};
+use fcma_core::symbols::Sym;
 use windows::UI::Color;
 use windows::UI::Composition::{CompositionDrawingSurface, ContainerVisual, SpriteVisual};
 use windows_numerics::Vector3;
@@ -113,7 +113,7 @@ pub struct CalView<'a> {
 pub enum Events<'a> {
     Loading,
     Unavailable,
-    List(&'a [azr_platform::agenda::Event]),
+    List(&'a [fcma_platform::agenda::Event]),
 }
 
 pub struct DownloadView<'a> {
@@ -133,7 +133,7 @@ pub enum LyrState {
 }
 
 pub struct LyricsView<'a> {
-    pub lines: Option<&'a azr_core::notch::lyrics::Lyrics>,
+    pub lines: Option<&'a fcma_core::notch::lyrics::Lyrics>,
     pub state: LyrState,
     pub pos_ms: i64,
     pub lrclib: bool,
@@ -232,7 +232,7 @@ fn privacy_dots(p: &mut Painter, c: &ContainerVisual, f: Frame, (mic, cam): (boo
 }
 
 pub(super) fn count_text(n: usize) -> String {
-    if crate::prefs::get().lang == azr_core::i18n::Lang::En {
+    if crate::prefs::get().lang == fcma_core::i18n::Lang::En {
         format!("{n} {}", if n == 1 { "file" } else { "files" })
     } else {
         format!("{n} tệp")
@@ -459,7 +459,7 @@ fn send_card(p: &mut Painter, c: &ContainerVisual, f: Frame, d: &Data, regions: 
         }
         p.text(
             c,
-            tr("Allow Azr in Windows Firewall if asked."),
+            tr("Allow FCMA in Windows Firewall if asked."),
             tx,
             top + h - p.px(22.0),
             10.0,
@@ -1476,7 +1476,7 @@ fn lyrics_flow(
     let maxw = w - 2.0 * pad;
     let blocks = |p: &Painter, text: &str| -> Vec<String> {
         let t = if text.is_empty() { "\u{266A}" } else { text };
-        azr_core::notch::typeset::wrap(t, maxw, 3, |s| p.measure(s, size, 700))
+        fcma_core::notch::typeset::wrap(t, maxw, 3, |s| p.measure(s, size, 700))
     };
     if l.synced {
         let active = l.index_at(ly.pos_ms);
@@ -1539,7 +1539,7 @@ fn lyrics_flow(
                 break;
             }
             for t in
-                azr_core::notch::typeset::wrap(&line.text, maxw, 3, |s| p.measure(s, 15.0, 600))
+                fcma_core::notch::typeset::wrap(&line.text, maxw, 3, |s| p.measure(s, 15.0, 600))
             {
                 p.text(
                     &sc,
@@ -1760,9 +1760,9 @@ fn calendar_card(
     d: &Data,
     regions: &mut Vec<Region>,
 ) {
-    use azr_core::island::calendar::{add_days, month_short, weekday, weekday_short};
+    use fcma_core::island::calendar::{add_days, month_short, weekday, weekday_short};
     card(p, c, x, y, w, h);
-    let en = crate::prefs::get().lang == azr_core::i18n::Lang::En;
+    let en = crate::prefs::get().lang == fcma_core::i18n::Lang::En;
     let cal = &d.cal;
     let accent = crate::prefs::accent();
     let (sy, sm, sd) = cal.sel;

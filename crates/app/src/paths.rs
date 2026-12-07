@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 
 pub fn config_dir() -> PathBuf {
-    if let Some(d) = std::env::var_os("AZR_CONFIG_DIR") {
+    if let Some(d) = std::env::var_os("FCMA_CONFIG_DIR") {
         return PathBuf::from(d);
     }
     let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join("Azr")
+    base.join("FCMA")
 }
 
 pub fn marker() -> PathBuf {
@@ -15,12 +15,12 @@ pub fn marker() -> PathBuf {
 }
 
 pub fn log() -> PathBuf {
-    config_dir().join("Azr.log")
+    config_dir().join("FCMA.log")
 }
 
 pub fn guard_exe() -> PathBuf {
     std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("azr-guard.exe")))
+        .and_then(|p| p.parent().map(|d| d.join("fcma-guard.exe")))
         .unwrap_or_else(|| config_dir().join("missing-guard.exe"))
 }

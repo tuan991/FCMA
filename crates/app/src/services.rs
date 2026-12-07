@@ -1,4 +1,4 @@
-use azr_platform::{audio, brightness};
+use fcma_platform::{audio, brightness};
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::OnceLock;

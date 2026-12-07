@@ -1,17 +1,17 @@
 use crate::dock::menu::{self, Item as MenuItem, Menu};
 use crate::popup::Popup;
 use crate::{motion, paths, prefs};
-use azr_core::appcat::{self, Cat};
-use azr_core::search;
-use azr_core::spotlight::{self as model, Mode, ACTIONS};
-use azr_core::symbols::{self, Sym};
-use azr_platform::apps::{self, App};
-use azr_platform::filesearch::{self, Hit};
-use azr_platform::icons::{self, Bitmap};
-use azr_platform::text::{measure, render, render_icon, Style};
-use azr_platform::{clipboard, keys, launch, log, sys, time};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassPanel, GlassParams};
+use fcma_core::appcat::{self, Cat};
+use fcma_core::search;
+use fcma_core::spotlight::{self as model, Mode, ACTIONS};
+use fcma_core::symbols::{self, Sym};
+use fcma_platform::apps::{self, App};
+use fcma_platform::filesearch::{self, Hit};
+use fcma_platform::icons::{self, Bitmap};
+use fcma_platform::text::{measure, render, render_icon, Style};
+use fcma_platform::{clipboard, keys, launch, log, sys, time};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassPanel, GlassParams};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -172,7 +172,7 @@ struct Spot {
     gfx: Gfx,
     comp: Compositor,
     dpi: f32,
-    appearance: (azr_core::settings::Look, azr_ui::glass::Tier),
+    appearance: (fcma_core::settings::Look, fcma_ui::glass::Tier),
     backdrop_luma: Option<f32>,
     screen: (i32, i32),
     mode: Mode,
@@ -386,7 +386,7 @@ fn action_glyph(id: &str) -> (&'static str, [u8; 3]) {
 pub fn init(comp: &Compositor) -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrSpotCtl");
+        let class = w!("FCMASpotCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -396,7 +396,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-spot-ctl"),
+            w!("FCMA-spot-ctl"),
             WS_POPUP,
             0,
             0,
@@ -425,7 +425,7 @@ pub fn init(comp: &Compositor) -> windows_core::Result<()> {
 }
 
 pub fn shortcut_label() -> Option<String> {
-    crate::shortcuts::active_label(azr_core::shortcuts::Command::Search)
+    crate::shortcuts::active_label(fcma_core::shortcuts::Command::Search)
 }
 
 pub fn shutdown() {
@@ -477,13 +477,13 @@ fn toggle_mode_with_fullscreen(mode: Mode, allow_fullscreen: bool) {
                 let _ = crate::motion::scalar(&s.comp, &root, "Opacity", 0.0, 1.0, 80);
                 let _ = root.SetOpacity(1.0);
             });
-            if std::env::var_os("AZR_UI_TIMINGS").is_some() {
+            if std::env::var_os("FCMA_UI_TIMINGS").is_some() {
                 let kind = if mode == Mode::Apps {
                     "launchpad"
                 } else {
                     "quick-search"
                 };
-                azr_platform::log::line(
+                fcma_platform::log::line(
                     "ui-timing",
                     &format!(
                         "{kind} setup_ms={:.1} ready_ms={:.1}",
@@ -535,11 +535,11 @@ fn finish_closing() {
         unsafe {
             let _ = DestroyWindow(h);
         }
-        azr_platform::sys::trim_later(5000);
+        fcma_platform::sys::trim_later(5000);
     }
 }
 
-fn appearance() -> (azr_core::settings::Look, azr_ui::glass::Tier) {
+fn appearance() -> (fcma_core::settings::Look, fcma_ui::glass::Tier) {
     let mut look = prefs::look(prefs::Role::Dock);
     // Launchpad and Quick Search use the original Dock-derived material.
     look.tint[0] = look.solid[0];
@@ -548,17 +548,17 @@ fn appearance() -> (azr_core::settings::Look, azr_ui::glass::Tier) {
     }
     let c = sys::conditions();
     let tier = if !c.transparency || c.battery_saver || c.remote_session {
-        azr_ui::glass::Tier::Solid
+        fcma_ui::glass::Tier::Solid
     } else {
-        azr_ui::glass::Tier::Full
+        fcma_ui::glass::Tier::Full
     };
     (look, tier)
 }
 
 fn contrast_look(
-    mut look: azr_core::settings::Look,
+    mut look: fcma_core::settings::Look,
     backdrop_luma: Option<f32>,
-) -> azr_core::settings::Look {
+) -> fcma_core::settings::Look {
     if backdrop_luma.is_some_and(|luma| luma >= 0.64) && look.tint[0] < 255 {
         if look.tint[0] > 0 {
             let tint = look.tint[0].min(72).saturating_sub(4).max(1);
@@ -588,7 +588,7 @@ fn create(comp: &Compositor) -> windows_core::Result<Box<Spot>> {
     let glass = prefs::apply(GlassParams::dark((10.0, 10.0), 27.0), &look);
     let mut popup = Popup::new_with(
         comp,
-        w!("AzrSpotlight"),
+        w!("FCMASpotlight"),
         Some(spot_proc),
         WINDOW_EX_STYLE(0),
         glass,
@@ -604,7 +604,7 @@ fn create(comp: &Compositor) -> windows_core::Result<Box<Spot>> {
     g.win.0 += work.left;
     g.win.1 += work.top;
     // Sample behind the hidden popup so the palette remains stable while typing or scrolling.
-    let backdrop_luma = if tier == azr_ui::glass::Tier::Full {
+    let backdrop_luma = if tier == fcma_ui::glass::Tier::Full {
         let luma = sample_backdrop(g);
         let adjusted = contrast_look(look, luma);
         if adjusted != look {
@@ -698,13 +698,13 @@ fn create(comp: &Compositor) -> windows_core::Result<Box<Spot>> {
 }
 
 impl Spot {
-    fn look(&self) -> azr_core::settings::Look {
+    fn look(&self) -> fcma_core::settings::Look {
         self.appearance.0
     }
 
     fn refresh_appearance(&mut self) {
         let (look, tier) = appearance();
-        let look = if tier == azr_ui::glass::Tier::Full {
+        let look = if tier == fcma_ui::glass::Tier::Full {
             contrast_look(look, self.backdrop_luma)
         } else {
             look
@@ -714,14 +714,14 @@ impl Spot {
             return;
         }
         self.appearance = (look, tier);
-        if tier == azr_ui::glass::Tier::Solid {
+        if tier == fcma_ui::glass::Tier::Solid {
             let _ = self.popup.panel.set_tier(tier);
         }
         if look != old_look {
             let params = prefs::apply(GlassParams::dark((10.0, 10.0), 27.0), &look);
             let _ = self.popup.panel.set_params(params);
         }
-        if tier != old_tier && tier != azr_ui::glass::Tier::Solid {
+        if tier != old_tier && tier != fcma_ui::glass::Tier::Solid {
             let _ = self.popup.panel.set_tier(tier);
         }
         if look.fg != old_look.fg {
@@ -937,7 +937,7 @@ impl Spot {
                 CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED,
             };
             let com = CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok();
-            let list = azr_platform::recent::list(15);
+            let list = fcma_platform::recent::list(15);
             *rec.lock().unwrap() = list.clone();
             let _ = PostMessageW(Some(HWND(h as *mut _)), WM_THUMBS, WPARAM(0), LPARAM(0));
             for (_, p) in list {
@@ -1008,7 +1008,7 @@ impl Spot {
                     return 0;
                 }
                 boosts
-                    .get(azr_core::dock::items::key_of(&self.apps[i].path).as_str())
+                    .get(fcma_core::dock::items::key_of(&self.apps[i].path).as_str())
                     .copied()
                     .unwrap_or(0)
             },
@@ -1213,7 +1213,7 @@ impl Spot {
     }
 
     fn rebuild_app_groups(&mut self) {
-        let key = azr_core::dock::items::key_of;
+        let key = fcma_core::dock::items::key_of;
         let by_path: HashMap<_, _> = self
             .apps
             .iter()
@@ -1551,10 +1551,10 @@ impl Spot {
         let plates = prefs::get().dock_plates;
         if !icons::is_themed(path) {
             if plates && b.w == b.h {
-                b.bgra = azr_core::iconplate::plate_for_launcher(&b.bgra, b.w);
+                b.bgra = fcma_core::iconplate::plate_for_launcher(&b.bgra, b.w);
             }
             let p = prefs::get();
-            b.bgra = azr_core::iconplate::style_icon_v(
+            b.bgra = fcma_core::iconplate::style_icon_v(
                 &b.bgra,
                 p.icon_style,
                 p.icon_tint,
@@ -2971,10 +2971,10 @@ fn run_action(id: &str) {
         "lock" => launch::run("rundll32.exe", "user32.dll,LockWorkStation"),
         "desktop" => crate::showdesktop::toggle(),
         "dark" => prefs::update(|s| {
-            s.theme = if s.theme == azr_core::settings::Theme::Dark {
-                azr_core::settings::Theme::Light
+            s.theme = if s.theme == fcma_core::settings::Theme::Dark {
+                fcma_core::settings::Theme::Light
             } else {
-                azr_core::settings::Theme::Dark
+                fcma_core::settings::Theme::Dark
             }
         }),
         "stage" => prefs::update(|s| s.stage = !s.stage),
@@ -3016,7 +3016,7 @@ pub fn open_app(path: &str) {
 
 fn open_app_with_usage(path: &str, from_search: bool) {
     launch::open(path);
-    let key = azr_core::dock::items::key_of(path);
+    let key = fcma_core::dock::items::key_of(path);
     if key.is_empty() || key.contains(['\t', '\r', '\n']) {
         return;
     }
@@ -3518,7 +3518,7 @@ mod geometry_tests {
 
     #[test]
     fn bright_backdrop_gets_a_translucent_charcoal_tint_with_dark_text() {
-        use azr_core::settings::{dock_look, Settings};
+        use fcma_core::settings::{dock_look, Settings};
         let settings = Settings {
             dock_opacity: 55,
             dock_surface: 0,
@@ -3533,7 +3533,7 @@ mod geometry_tests {
         assert_eq!(bright.blur_sigma, original.blur_sigma);
         assert_eq!(bright.liquify, original.liquify);
         assert_eq!(super::contrast_look(original, Some(0.12)), original);
-        let clear = azr_core::settings::Look {
+        let clear = fcma_core::settings::Look {
             tint: [0; 4],
             ..original
         };

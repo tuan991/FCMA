@@ -1,7 +1,7 @@
 use crate::paths;
-use azr_core::settings::{self, Look, Settings};
-use azr_platform::{log, sys};
-use azr_ui::glass::GlassParams;
+use fcma_core::settings::{self, Look, Settings};
+use fcma_platform::{log, sys};
+use fcma_ui::glass::GlassParams;
 use std::sync::Mutex;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
@@ -26,7 +26,7 @@ pub fn init() -> bool {
             (Settings::default(), false)
         }
     };
-    log::line("prefs", "Azr Hardened settings loaded");
+    log::line("prefs", "FCMA Hardened settings loaded");
     *CUR.lock().unwrap() = Some(s);
     fresh
 }
@@ -158,10 +158,10 @@ pub fn glass(size: (f32, f32), radius: f32, role: Role) -> GlassParams {
 
 pub fn tr(src: &'static str) -> &'static str {
     let lang = get().lang;
-    if lang == azr_core::i18n::Lang::Vi && !azr_core::i18n::is_known(src) {
+    if lang == fcma_core::i18n::Lang::Vi && !fcma_core::i18n::is_known(src) {
         note_missing(src);
     }
-    azr_core::i18n::tr(lang, src)
+    fcma_core::i18n::tr(lang, src)
 }
 
 fn note_missing(src: &'static str) {
@@ -169,14 +169,14 @@ fn note_missing(src: &'static str) {
     let mut g = SEEN.lock().unwrap_or_else(|e| e.into_inner());
     if !g.contains(&src) && g.len() < 400 {
         g.push(src);
-        azr_platform::log::line("i18n", &format!("Missing translation: {src:?}"));
+        fcma_platform::log::line("i18n", &format!("Missing translation: {src:?}"));
     }
 }
 
 pub fn accent() -> [u8; 3] {
     let a = get().accent;
     if a == settings::ACCENT_MULTI {
-        return azr_platform::sys::accent_color().unwrap_or(settings::ACCENTS[0]);
+        return fcma_platform::sys::accent_color().unwrap_or(settings::ACCENTS[0]);
     }
     settings::ACCENTS[(a as usize).min(settings::ACCENTS.len() - 1)]
 }

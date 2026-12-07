@@ -2,14 +2,14 @@ use crate::motion;
 use crate::popup::Popup;
 use crate::services::{self, WM_BRIGHT, WM_VOLUME};
 use crate::strip::Strip;
-use azr_core::hud::slider;
-use azr_core::hud::timeline::Timeline;
-use azr_platform::icons::Bitmap;
-use azr_platform::text::{self, Style};
-use azr_platform::{audio, brightness, log, osd, sys};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::{GlassParams, Tier};
-use azr_ui::host::Host;
+use fcma_core::hud::slider;
+use fcma_core::hud::timeline::Timeline;
+use fcma_platform::icons::Bitmap;
+use fcma_platform::text::{self, Style};
+use fcma_platform::{audio, brightness, log, osd, sys};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::{GlassParams, Tier};
+use fcma_ui::host::Host;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 use windows::core::w;
@@ -133,7 +133,7 @@ impl Hud {
     pub fn create(host: &Host, glass: Option<Tier>) -> windows_core::Result<HWND> {
         unsafe {
             let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-            let ctl_class = w!("AzrHudCtl");
+            let ctl_class = w!("FCMAHudCtl");
             unsafe extern "system" fn ctl_proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
                 match m {
                     WM_VOLUME
@@ -165,7 +165,7 @@ impl Hud {
             let ctl = CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 ctl_class,
-                w!("azr-hud"),
+                w!("fcma-hud"),
                 WS_POPUP,
                 0,
                 0,
@@ -192,7 +192,7 @@ impl Hud {
             for (i, kind) in [Kind::Volume, Kind::Brightness].into_iter().enumerate() {
                 let mut popup = Popup::new(
                     &host.compositor,
-                    w!("AzrHudBar"),
+                    w!("FCMAHudBar"),
                     Some(bar_proc),
                     WINDOW_EX_STYLE(0),
                     crate::prefs::glass((10.0, 10.0), 22.0 * dpi, crate::prefs::Role::Dark),
@@ -280,18 +280,18 @@ impl Hud {
                 }
                 let (sl, sr) = if i == 0 {
                     (
-                        azr_core::symbols::Sym::Speaker,
-                        azr_core::symbols::Sym::SpeakerWave,
+                        fcma_core::symbols::Sym::Speaker,
+                        fcma_core::symbols::Sym::SpeakerWave,
                     )
                 } else {
                     (
-                        azr_core::symbols::Sym::SunSmall,
-                        azr_core::symbols::Sym::Sun,
+                        fcma_core::symbols::Sym::SunSmall,
+                        fcma_core::symbols::Sym::Sun,
                     )
                 };
                 let isz = (16.0 * dpi).round() as u32;
                 let mk = |sym, x: f32| -> windows_core::Result<SpriteVisual> {
-                    let data = azr_core::symbols::render(sym, isz, [255, 255, 255]);
+                    let data = fcma_core::symbols::render(sym, isz, [255, 255, 255]);
                     let surf = gfx.surface_from_bgra(isz, isz, &data)?;
                     let br = host.compositor.CreateSurfaceBrushWithSurface(&surf)?;
                     br.SetStretch(CompositionStretch::None)?;

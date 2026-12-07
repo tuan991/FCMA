@@ -1,11 +1,11 @@
-use azr_platform::{log, updates::Update};
+use fcma_platform::{log, updates::Update};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
 use windows::Win32::UI::WindowsAndMessaging::WM_APP;
 
 pub const WM_STATUS: u32 = WM_APP + 77;
-pub const RELEASES: &str = "https://github.com/Ericismee/Azr/releases/latest";
+pub const RELEASES: &str = "https://github.com/tuan991/FCMA/releases/latest";
 
 #[derive(Clone)]
 pub enum Status {
@@ -57,7 +57,7 @@ fn begin_check(only_idle: bool) {
     crate::prefs::broadcast_message(WM_STATUS);
     std::thread::spawn(|| {
         publish(
-            match azr_platform::updates::check(env!("CARGO_PKG_VERSION")) {
+            match fcma_platform::updates::check(env!("CARGO_PKG_VERSION")) {
                 Ok(Some(update)) => {
                     log::line("update", &format!("Available: {}", update.tag));
                     let dir = crate::paths::config_dir();
@@ -90,7 +90,7 @@ pub fn install_dir() -> Option<PathBuf> {
 
 pub fn install() {
     let Some(dir) = install_dir() else {
-        azr_platform::launch::open(RELEASES);
+        fcma_platform::launch::open(RELEASES);
         return;
     };
     let update = {

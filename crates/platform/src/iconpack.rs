@@ -59,7 +59,7 @@ const UWP_ALIASES: &[(&str, &str)] = &[
     ("gamingapp", "Games"),
 ];
 
-const SPECIAL: &[(&str, &str)] = &[("azr:launchpad", "Apps")];
+const SPECIAL: &[(&str, &str)] = &[("fcma:launchpad", "Apps")];
 
 #[derive(Default)]
 struct State {
@@ -215,7 +215,7 @@ mod tests {
         .unwrap()
         .ends_with("Calculator.png"));
         assert!(resolve(&s, "shell:AppsFolder\\microsoft.windowscommunicationsapps_8wekyb3d8bbwe!microsoft.windowslive.mail").unwrap().ends_with("Mail.png"));
-        assert!(resolve(&s, "azr:launchpad").unwrap().ends_with("Apps.png"));
+        assert!(resolve(&s, "fcma:launchpad").unwrap().ends_with("Apps.png"));
     }
 
     #[test]

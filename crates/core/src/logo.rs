@@ -1,9 +1,9 @@
 const STROKE: f32 = 0.14;
 
 const SEGMENTS: &[((f32, f32), (f32, f32))] = &[
-    ((0.22, 0.85), (0.48, 0.15)),
-    ((0.48, 0.15), (0.80, 0.85)),
-    ((0.35, 0.63), (0.68, 0.57)),
+    ((0.28, 0.82), (0.28, 0.18)),
+    ((0.28, 0.18), (0.76, 0.18)),
+    ((0.28, 0.47), (0.65, 0.47)),
 ];
 
 fn seg_dist(p: (f32, f32), a: (f32, f32), b: (f32, f32)) -> f32 {
@@ -409,7 +409,7 @@ mod tests {
     fn monogram_has_an_open_base() {
         let n = 100;
         let b = render(n, [255, 255, 255]);
-        assert!(alpha(&b, n, 48, 16) > 200);
+        assert!(alpha(&b, n, 48, 18) > 200);
         assert_eq!(alpha(&b, n, 50, 85), 0);
     }
 
@@ -419,8 +419,8 @@ mod tests {
         let b = render(n, [255, 255, 255]);
         assert_eq!(alpha(&b, n, 1, 1), 0);
         assert_eq!(alpha(&b, n, n - 2, n - 2), 0);
-        assert!(alpha(&b, n, n / 2, (0.09 * n as f32) as u32) > 200);
-        assert!(alpha(&b, n, (0.22 * n as f32) as u32, (0.84 * n as f32) as u32) > 200);
+        assert!(alpha(&b, n, n / 2, (0.18 * n as f32) as u32) > 200);
+        assert!(alpha(&b, n, (0.28 * n as f32) as u32, (0.80 * n as f32) as u32) > 200);
         assert!(b.chunks_exact(4).any(|p| p[3] > 20 && p[3] < 235));
     }
 

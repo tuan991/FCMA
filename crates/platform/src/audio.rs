@@ -262,7 +262,7 @@ pub fn spawn_mixer(notify: impl Fn() + Send + Sync + 'static) -> Mixer {
     let (snapshot_tx, snapshot_rx) = channel::<MixerSnapshot>();
     let notify: std::sync::Arc<dyn Fn() + Send + Sync> = std::sync::Arc::new(notify);
     std::thread::Builder::new()
-        .name("Azr-audio-mixer".into())
+        .name("FCMA-audio-mixer".into())
         .spawn(move || unsafe {
             if CoInitializeEx(None, COINIT_MULTITHREADED).is_err() {
                 return;

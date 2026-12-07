@@ -1,4 +1,4 @@
-use azr_core::{
+use fcma_core::{
     i18n::{self, Lang},
     settings::Settings,
 };
@@ -15,15 +15,15 @@ fn vietnamese_translation_remains_available_and_english_is_default() {
     assert_eq!(i18n::month_name(vi, 11, "November"), "Tháng 11");
     assert_eq!(i18n::weekday_labels(vi, true, [""; 7])[0], "T2");
     assert_eq!(
-        azr_core::notch::glance::date_label(2026, 11, 19, vi),
+        fcma_core::notch::glance::date_label(2026, 11, 19, vi),
         "T5, 19 Th11"
     );
     assert_eq!(
-        azr_core::notch::glance::date_label(2026, 12, 19, vi),
+        fcma_core::notch::glance::date_label(2026, 12, 19, vi),
         "T7, 19 Th12"
     );
     assert_eq!(
-        azr_core::notch::glance::date_label(2026, 11, 19, Lang::En),
+        fcma_core::notch::glance::date_label(2026, 11, 19, Lang::En),
         "Thu, 19 Nov"
     );
 }

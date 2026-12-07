@@ -1,4 +1,4 @@
-use azr_platform::wins::tracker;
+use fcma_platform::wins::tracker;
 use std::sync::atomic::{AtomicIsize, Ordering};
 use windows::core::w;
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
@@ -48,7 +48,7 @@ pub fn is_own_window(hwnd: isize) -> bool {
 pub fn init() -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrTopmostCtl");
+        let class = w!("FCMATopmostCtl");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(ctl_proc),
             hInstance: hi,
@@ -58,7 +58,7 @@ pub fn init() -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-topmost"),
+            w!("FCMA-topmost"),
             WS_POPUP,
             0,
             0,
@@ -90,11 +90,11 @@ unsafe extern "system" fn collect(h: HWND, lp: LPARAM) -> BOOL {
 }
 
 const BASE_LAYERS: [&str; 5] = [
-    "AzrEdgeStrip",
-    "AzrDock",
-    "AzrMenuBar",
-    "AzrNotchShadow",
-    "AzrNotch",
+    "FCMAEdgeStrip",
+    "FCMADock",
+    "FCMAMenuBar",
+    "FCMANotchShadow",
+    "FCMANotch",
 ];
 
 fn class_of(h: HWND) -> String {
@@ -133,8 +133,8 @@ pub fn raise_all() {
     for (h, c) in v.iter().zip(&classes).rev() {
         if !BASE_LAYERS.contains(&c.as_str()) {
             raise(*h);
-            if c == "AzrMission" {
-                if let Some(i) = classes.iter().position(|class| class == "AzrDock") {
+            if c == "FCMAMission" {
+                if let Some(i) = classes.iter().position(|class| class == "FCMADock") {
                     raise(v[i]);
                 }
             }

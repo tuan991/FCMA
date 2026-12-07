@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn finds_by_all_words_case_insensitive_and_prefers_prefix() {
-        let base = std::env::temp_dir().join(format!("Azr-fs-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("FCMA-fs-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(base.join("a/b")).unwrap();
         std::fs::write(base.join("Report Final.txt"), b"x").unwrap();

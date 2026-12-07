@@ -1,10 +1,10 @@
 use crate::popup::Popup;
 use crate::{controlcenter as cc, motion, prefs, services};
-use azr_core::symbols::{self, Sym};
-use azr_platform::text::{render, Style};
-use azr_platform::{audio, icons};
-use azr_ui::gfx::Gfx;
-use azr_ui::glass::Tier;
+use fcma_core::symbols::{self, Sym};
+use fcma_platform::text::{render, Style};
+use fcma_platform::{audio, icons};
+use fcma_ui::gfx::Gfx;
+use fcma_ui::glass::Tier;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use windows::core::w;
@@ -138,7 +138,7 @@ pub fn close(back_to_panel: bool) {
         s.returning = back_to_panel;
         let dragging = s.end_drag();
         let hwnd = s.popup.hwnd;
-        azr_platform::input::end_dismiss_for(hwnd.0 as isize, WM_SOUND_CLOSE);
+        fcma_platform::input::end_dismiss_for(hwnd.0 as isize, WM_SOUND_CLOSE);
         s.mixer = None;
         let center = Vector3 {
             X: s.popup.rect.2 as f32 / 2.0,
@@ -188,7 +188,7 @@ pub fn show(comp: &Compositor, work: RECT, top: i32, dpi: f32) -> bool {
         };
         let Ok(popup) = Popup::new_with(
             comp,
-            w!("AzrSoundMixer"),
+            w!("FCMASoundMixer"),
             Some(proc),
             WINDOW_EX_STYLE(0),
             prefs::glass((10.0, 10.0), 28.0 * dpi, prefs::Role::Dark),
@@ -244,7 +244,7 @@ pub fn show(comp: &Compositor, work: RECT, top: i32, dpi: f32) -> bool {
         let width = (346.0 * s.scale).round().max(1.0) as i32;
         let height = (270.0 * s.scale).round().max(1.0) as i32;
         let x = (work.right - margin - width).max(work.left);
-        let cond = azr_platform::sys::conditions();
+        let cond = fcma_platform::sys::conditions();
         let tier = if !cond.transparency || cond.battery_saver || cond.remote_session {
             Tier::Solid
         } else {
@@ -279,8 +279,8 @@ pub fn show(comp: &Compositor, work: RECT, top: i32, dpi: f32) -> bool {
         s.popup.show_active();
         s.popup.raise();
         let (_, _, width, height) = s.popup.rect;
-        azr_platform::input::begin_dismiss((x, y, x + width, y + height), handle, WM_SOUND_CLOSE);
-        azr_platform::log::line("sound-mixer", "opened");
+        fcma_platform::input::begin_dismiss((x, y, x + width, y + height), handle, WM_SOUND_CLOSE);
+        fcma_platform::log::line("sound-mixer", "opened");
         true
     })
     .unwrap_or(false)
@@ -467,7 +467,7 @@ impl SoundMenu {
             .clamp(1, self.height_limit);
         if height != old_height {
             let _ = self.popup.set_rect(x, y, width, height);
-            azr_platform::input::update_dismiss_for(
+            fcma_platform::input::update_dismiss_for(
                 (x, y, x + width, y + height),
                 self.popup.hwnd.0 as isize,
                 WM_SOUND_CLOSE,

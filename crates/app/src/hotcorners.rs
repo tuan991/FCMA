@@ -1,8 +1,8 @@
 use crate::prefs;
 use crate::strip::Strip;
-use azr_core::settings::HotAction;
-use azr_platform::wins::{focus, overlap};
-use azr_platform::{keys, launch, log, sys};
+use fcma_core::settings::HotAction;
+use fcma_platform::wins::{focus, overlap};
+use fcma_platform::{keys, launch, log, sys};
 use std::cell::RefCell;
 use windows::core::w;
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
@@ -26,7 +26,7 @@ thread_local! {
 pub fn init() -> windows_core::Result<()> {
     unsafe {
         let hi: HINSTANCE = GetModuleHandleW(None)?.into();
-        let class = w!("AzrHotCorners");
+        let class = w!("FCMAHotCorners");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: hi,
@@ -36,7 +36,7 @@ pub fn init() -> windows_core::Result<()> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             class,
-            w!("Azr-hc"),
+            w!("FCMA-hc"),
             WS_POPUP,
             0,
             0,

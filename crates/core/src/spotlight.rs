@@ -88,19 +88,19 @@ pub const ACTIONS: &[ActionDef] = &[
     ActionDef {
         id: "dark",
         title: "Toggle Dark Mode",
-        app: "Azr",
+        app: "FCMA",
         default_key: "dm",
     },
     ActionDef {
         id: "stage",
         title: "Toggle window manager",
-        app: "Azr",
+        app: "FCMA",
         default_key: "sm",
     },
     ActionDef {
         id: "mission",
         title: "Overview",
-        app: "Azr",
+        app: "FCMA",
         default_key: "mc",
     },
     ActionDef {
@@ -124,7 +124,7 @@ pub const ACTIONS: &[ActionDef] = &[
     ActionDef {
         id: "clearclip",
         title: "Clear Clipboard History",
-        app: "Azr",
+        app: "FCMA",
         default_key: "",
     },
 ];

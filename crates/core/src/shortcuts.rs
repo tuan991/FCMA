@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn preserves_windows_and_existing_azr_system_shortcuts() {
+    fn preserves_windows_and_existing_fcma_system_shortcuts() {
         for (mods, key) in [
             (ALT, 9),
             (ALT, 0x73),

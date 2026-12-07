@@ -1,6 +1,6 @@
 use crate::prefs;
-use azr_core::settings::Settings;
-use azr_core::shortcuts::{Chord, Command, ALT, CTRL, SHIFT};
+use fcma_core::settings::Settings;
+use fcma_core::shortcuts::{Chord, Command, ALT, CTRL, SHIFT};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicIsize, AtomicU16, Ordering};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};

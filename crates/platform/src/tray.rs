@@ -14,7 +14,7 @@ use crate::wins::{enumerate, names};
 /// Notification-area owners that belong to Windows itself and should not show
 /// up as apps the user can quit.
 const SYSTEM_TRAY: &[&str] = &[
-    "azr.exe",
+    "fcma.exe",
     "explorer.exe",
     "monotificationux.exe",
     "securityhealthsystray.exe",

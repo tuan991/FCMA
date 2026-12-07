@@ -1,11 +1,12 @@
 [package]
-name = "azr-platform"
+name = "fcma-platform"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]
-azr-core.workspace = true
+fcma-core.workspace = true
 windows-core.workspace = true
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1"

@@ -16,7 +16,7 @@ pub enum Role {
 }
 
 fn suffix() -> String {
-    match std::env::var("AZR_CONFIG_DIR") {
+    match std::env::var("FCMA_CONFIG_DIR") {
         Ok(d) if !d.is_empty() => {
             let mut h = 0xcbf29ce484222325u64;
             for b in d.to_lowercase().bytes() {
@@ -33,8 +33,8 @@ pub fn acquire(open_settings: bool) -> Role {
     unsafe {
         let sfx = suffix();
         let mutex_name =
-            windows::core::HSTRING::from(format!("Local\\AzrHardenedSingleInstance{sfx}"));
-        let wake_name = windows::core::HSTRING::from(format!("Local\\AzrHardenedWake{sfx}"));
+            windows::core::HSTRING::from(format!("Local\\FCMAHardenedSingleInstance{sfx}"));
+        let wake_name = windows::core::HSTRING::from(format!("Local\\FCMAHardenedWake{sfx}"));
         let mutex = CreateMutexW(None, true, &mutex_name);
         let already = GetLastError() == ERROR_ALREADY_EXISTS;
         if already || mutex.is_err() {

@@ -1,4 +1,4 @@
-use azr_core::settings_layout::{row_layout, wrap_words};
+use fcma_core::settings_layout::{row_layout, wrap_words};
 
 #[test]
 fn long_labels_stack_instead_of_overlapping_controls() {
@@ -34,7 +34,7 @@ fn long_unbroken_text_is_split_at_unicode_boundaries() {
 
 #[test]
 fn wide_controls_flow_without_crossing_the_card_boundary() {
-    let boxes = azr_core::settings_layout::flow_controls(240.0, &[100.0, 180.0, 80.0], 28.0, 8.0);
+    let boxes = fcma_core::settings_layout::flow_controls(240.0, &[100.0, 180.0, 80.0], 28.0, 8.0);
     assert!(boxes[1].y > boxes[0].y);
     assert!(boxes.iter().all(|b| b.x >= 0.0 && b.x + b.w <= 240.0));
     for (i, a) in boxes.iter().enumerate() {
