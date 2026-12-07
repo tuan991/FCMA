@@ -33,6 +33,11 @@ try {
     New-Item -ItemType Directory -Force $stage | Out-Null
     Copy-Item -LiteralPath 'target\release\fcma.exe','target\release\fcma-guard.exe','README.md','README.vi.md','LICENSE.md' -Destination $stage
     Copy-Item -LiteralPath 'assets\fonts','assets\brand','legal','docs' -Destination $stage -Recurse
+    foreach($runtimeName in @('vcruntime140.dll','vcruntime140_1.dll')) {
+        $runtimePath=Join-Path $env:SystemRoot ('System32\'+$runtimeName)
+        if(-not (Test-Path -LiteralPath $runtimePath)) { throw "Required runtime missing: $runtimeName. Install the Microsoft Visual C++ x64 Redistributable before packaging." }
+        Copy-Item -LiteralPath $runtimePath -Destination $stage
+    }
     foreach($readme in @('README.md','README.vi.md')) {
         $readmePath=Join-Path $stage $readme
         (Get-Content -LiteralPath $readmePath -Raw -Encoding UTF8).Replace('assets/brand/','brand/') | Set-Content -LiteralPath $readmePath -Encoding UTF8
