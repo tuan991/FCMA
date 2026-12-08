@@ -40,9 +40,9 @@ fn appearance_presets_preserve_every_unrelated_setting_and_roundtrip() {
 }
 
 #[test]
-fn first_launch_uses_aurora_without_enabling_sensitive_features() {
+fn first_launch_uses_cyber_without_enabling_sensitive_features() {
     let settings = Settings::first_launch();
-    assert!(settings.matches_visual_preset(VisualPreset::Aurora));
+    assert!(settings.matches_visual_preset(VisualPreset::Cyber));
     assert!(
         !settings.autostart
             && !settings.takeover

@@ -146,14 +146,14 @@ impl BarStyle {
 pub const ACCENT_MULTI: u8 = 255;
 
 pub const ACCENTS: [[u8; 3]; 8] = [
-    [76, 141, 255],
-    [157, 124, 246],
-    [255, 55, 95],
+    [0, 200, 255],
+    [139, 92, 246],
+    [244, 63, 94],
     [255, 69, 58],
     [255, 149, 10],
-    [255, 204, 0],
-    [48, 209, 88],
-    [142, 142, 147],
+    [250, 204, 21],
+    [16, 185, 129],
+    [148, 163, 184],
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -452,15 +452,17 @@ impl Default for Settings {
 /// Curated appearance bundles. Applying one never resets behavior or personal data.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VisualPreset {
+    Cyber,
     Aurora,
     Pearl,
     Midnight,
 }
 
 impl VisualPreset {
-    pub const ALL: [Self; 3] = [Self::Aurora, Self::Pearl, Self::Midnight];
+    pub const ALL: [Self; 4] = [Self::Cyber, Self::Aurora, Self::Pearl, Self::Midnight];
     pub fn name(self) -> &'static str {
         match self {
+            Self::Cyber => "Cyber",
             Self::Aurora => "Aurora",
             Self::Pearl => "Pearl",
             Self::Midnight => "Midnight",
@@ -471,6 +473,15 @@ impl VisualPreset {
 impl Settings {
     pub fn apply_visual_preset(&mut self, preset: VisualPreset) {
         let (theme, accent, material, opacity, blur, round, style) = match preset {
+            VisualPreset::Cyber => (
+                Theme::Dark,
+                0,
+                Material::Glass,
+                26,
+                52,
+                62,
+                IconStyle::Default,
+            ),
             VisualPreset::Aurora => (
                 Theme::Dark,
                 1,
@@ -548,7 +559,7 @@ impl Settings {
             launchpad_icon: 1,
             ..Self::default()
         };
-        settings.apply_visual_preset(VisualPreset::Aurora);
+        settings.apply_visual_preset(VisualPreset::Cyber);
         settings
     }
 
@@ -1095,7 +1106,7 @@ pub fn look(s: &Settings, system_dark: bool, material: Material) -> Look {
     let mut blur_sigma = lerp(1.0, 40.0, b) * sigma_k;
     let mut saturation: f32 = sat;
     let (tr, tg, tb, a_max, a_min) = if dark {
-        (17u8, 23u8, 38u8, 232.0, 40.0)
+        (10u8, 16u8, 30u8, 236.0, 40.0)
     } else {
         (255, 255, 255, 215.0, 24.0)
     };
@@ -1103,44 +1114,48 @@ pub fn look(s: &Settings, system_dark: bool, material: Material) -> Look {
     let highlight: f32;
     let (mut rim, mut solid, fg) = if dark {
         (
-            [70u8, 255, 255, 255],
-            [235u8, 24, 31, 48],
-            [255u8, 255, 255],
+            [92u8, 120, 224, 255],
+            [238u8, 12, 18, 34],
+            [244u8, 248, 255],
         )
     } else {
-        ([150, 255, 255, 255], [235, 238, 240, 246], [27, 36, 54])
+        ([150, 255, 255, 255], [235, 238, 242, 248], [18, 28, 48])
     };
     let (mut tr, mut tg, mut tb) = (tr, tg, tb);
     match material {
         Material::Glass => {
             a = if dark {
-                lerp(120.0, 22.0, t)
+                lerp(128.0, 24.0, t)
             } else {
                 lerp(80.0, 18.0, t)
             };
             if !dark {
-                (tr, tg, tb) = (226, 231, 240);
+                (tr, tg, tb) = (226, 234, 246);
             }
             blur_sigma = lerp(1.5, 7.0, b) * sigma_k;
-            saturation = saturation.max(1.4);
-            rim = [140, 255, 255, 255];
-            highlight = 0.35;
+            saturation = saturation.max(1.45);
+            rim = if dark {
+                [140, 110, 232, 255]
+            } else {
+                [140, 255, 255, 255]
+            };
+            highlight = 0.38;
         }
         Material::Blur => {
             a = if dark {
-                lerp(100.0, 30.0, t)
+                lerp(105.0, 32.0, t)
             } else {
                 lerp(120.0, 40.0, t)
             };
-            (tr, tg, tb) = if dark { (26, 28, 30) } else { (240, 242, 246) };
+            (tr, tg, tb) = if dark { (14, 20, 36) } else { (240, 244, 250) };
             blur_sigma = lerp(8.0, 36.0, b);
-            saturation = 1.1;
+            saturation = 1.15;
             rim = if dark {
-                [34, 255, 255, 255]
+                [56, 110, 224, 255]
             } else {
                 [60, 255, 255, 255]
             };
-            highlight = 0.2;
+            highlight = 0.22;
         }
         Material::Black => {
             (tr, tg, tb) = (10, 10, 12);

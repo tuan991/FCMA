@@ -22,10 +22,10 @@ impl Lang {
 
 const VI: &[(&str, &str)] = &[
     ("FCMA presets", "Phong cách FCMA"),
-    ("Your desktop, your style", "Góc làm việc, phong cách của bạn"),
+    ("Your desktop, your style", "Không gian làm việc công nghệ"),
     ("Presets change appearance only. Shortcuts and privacy settings stay yours.", "Chỉ đổi giao diện. Giữ nguyên phím tắt và thiết lập riêng tư."),
-    ("Original project", "Dự án gốc"),
-    ("Azr by Ericismee", "Azr của Ericismee"),
+    ("Releases & updates", "Phiên bản & phát hành"),
+    ("FCMA Releases", "Bản phát hành FCMA"),
     ("Ring", "Vòng tròn"),
     ("Your image", "Ảnh của bạn"),
     ("Replace image", "Đổi ảnh"),

@@ -11,7 +11,7 @@ fn fresh_settings_match_the_desktop_preset_without_changing_legacy_defaults() {
     assert_eq!(fresh.dock, Behavior::Smart);
     assert_eq!(
         (fresh.dock_size, fresh.dock_opacity, fresh.dock_hide_delay),
-        (38, 32, 3)
+        (38, 26, 3)
     );
     assert_eq!(
         (fresh.widget_style, fresh.launchpad_icon, fresh.main_display),

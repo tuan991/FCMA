@@ -42,16 +42,16 @@ const SIDE_TOP: f32 = 88.0;
 const SIDE_BOTTOM: f32 = H - 48.0;
 
 const PAGES: [(&str, &str, [u8; 3], u8); 10] = [
-    ("General", "\u{E713}", [142, 142, 147], 0),
-    ("Appearance", "\u{E790}", [88, 86, 214], 4),
-    ("Dock", "\u{E7C4}", [10, 132, 255], 1),
-    ("Menu bar", "\u{E700}", [90, 200, 250], 3),
-    ("Dynamic Island", "\u{E7F4}", [58, 58, 60], 2),
-    ("Widgets", "\u{E737}", [0, 122, 255], 8),
-    ("Quick Search", "\u{E721}", [255, 149, 10], 7),
-    ("Window manager", "\u{E8A0}", [48, 209, 88], 5),
-    ("Screen Corners", "\u{E73F}", [175, 82, 222], 6),
-    ("About & Support", "\u{E946}", [68, 110, 183], 9),
+    ("General", "\u{E713}", [100, 116, 139], 0),
+    ("Appearance", "\u{E790}", [139, 92, 246], 4),
+    ("Dock", "\u{E7C4}", [0, 180, 255], 1),
+    ("Menu bar", "\u{E700}", [56, 189, 248], 3),
+    ("Dynamic Island", "\u{E7F4}", [30, 41, 68], 2),
+    ("Widgets", "\u{E737}", [14, 165, 233], 8),
+    ("Quick Search", "\u{E721}", [245, 158, 11], 7),
+    ("Window manager", "\u{E8A0}", [16, 185, 129], 5),
+    ("Screen Corners", "\u{E73F}", [168, 85, 247], 6),
+    ("About & Support", "\u{E946}", [99, 102, 241], 9),
 ];
 
 fn fold_search(value: &str) -> String {
@@ -107,22 +107,22 @@ fn frame_pixels(
     dark: bool,
 ) -> Vec<u8> {
     let base: [f32; 3] = if dark {
-        [15.0, 20.0, 33.0]
+        [8.0, 12.0, 22.0]
     } else {
-        [248.0, 250.0, 255.0]
+        [244.0, 248.0, 255.0]
     };
     let (edge, edge_a): ([f32; 3], f32) = if dark {
-        ([255.0, 255.0, 255.0], 0.16)
+        ([72.0, 208.0, 255.0], 0.28)
     } else {
-        ([0.0, 0.0, 0.0], 0.12)
+        ([18.0, 44.0, 96.0], 0.14)
     };
     let outer = (0.0, 0.0, w as f32, h as f32);
     let blur = hole_radius * 1.1;
     let shade_dy = hole_radius * 0.12;
     let (tone, peak, inner): ([f32; 3], f32, f32) = if dark {
-        ([255.0, 255.0, 255.0], 0.0, 0.07)
+        ([96.0, 196.0, 255.0], 0.05, 0.06)
     } else {
-        ([0.0, 0.0, 0.0], 0.10, 0.05)
+        ([0.0, 0.0, 0.0], 0.09, 0.04)
     };
     let mut out = vec![0u8; (w * h * 4) as usize];
     for y in 0..h {
@@ -1101,7 +1101,7 @@ impl Win {
                 22.0
             }
             RowDef::Slider(..) => 30.0,
-            RowDef::Brand => 116.0,
+            RowDef::Brand => 132.0,
             RowDef::Corners(_) => 102.0,
             RowDef::ProjectLink(..) => 36.0,
             RowDef::Text(..) | RowDef::Pick(..) | RowDef::Info(..) => 30.0,
@@ -1181,8 +1181,25 @@ impl Win {
             y0,
             cw,
             total,
-            12.0 * d,
-            col(look.fg, if look.dark { 22 } else { 16 }),
+            14.0 * d,
+            if look.dark {
+                col([16, 24, 42], 188)
+            } else {
+                col([255, 255, 255], 195)
+            },
+        );
+        self.rect(
+            c,
+            x0 + 14.0 * d,
+            y0,
+            cw - 28.0 * d,
+            1.0,
+            0.0,
+            if look.dark {
+                col([110, 215, 255], 42)
+            } else {
+                col([255, 255, 255], 220)
+            },
         );
         let mut y = y0;
         let accent = prefs::accent();
@@ -1192,7 +1209,19 @@ impl Win {
             let lx = x0 + 16.0 * d;
             let rx = x0 + cw - 16.0 * d;
             if index > 0 && !matches!(r, RowDef::Radios(..)) {
-                self.rect(c, lx, y, cw - 32.0 * d, 1.0, 0.0, col(look.fg, 28));
+                self.rect(
+                    c,
+                    lx,
+                    y,
+                    cw - 32.0 * d,
+                    1.0,
+                    0.0,
+                    if look.dark {
+                        col([120, 195, 255], 28)
+                    } else {
+                        col(look.fg, 22)
+                    },
+                );
             }
             if !matches!(r, RowDef::ProjectLink(..) | RowDef::Radios(..)) {
                 let limit = if matches!(r, RowDef::Slider(..)) {
@@ -1565,7 +1594,7 @@ impl Win {
                     self.region(lx, cy, inner * d, 30.0 * d, Action::EditText(*field));
                 }
                 RowDef::Brand => {
-                    let size = (65.0 * d).round() as u32;
+                    let size = (74.0 * d).round() as u32;
                     let key = format!("about-logo-{size}");
                     let surface = self.thumbs.get(&key).cloned().or_else(|| {
                         let image = crate::menulogo::original_bitmap(size)?;
@@ -1579,14 +1608,23 @@ impl Win {
                         }
                         self.thumb_surface(key, size, size, || pixels)
                     });
+                    let center = lx + inner * d / 2.0;
                     if let Some(surface) = surface {
                         let w = size as f32;
-                        self.sprite(c, &surface, lx + (inner * d - w) / 2.0, cy + 2.0 * d, w, w);
+                        self.rect(
+                            c,
+                            center - (w + 14.0 * d) / 2.0,
+                            cy - 3.0 * d,
+                            w + 14.0 * d,
+                            w + 14.0 * d,
+                            22.0 * d,
+                            col(accent, if look.dark { 34 } else { 22 }),
+                        );
+                        self.sprite(c, &surface, center - w / 2.0, cy + 4.0 * d, w, w);
                     }
-                    let center = lx + inner * d / 2.0;
-                    self.text(c, "FCMA", center, cy + 73.0 * d, 21.0, 700, look.fg, 1.0, 1);
+                    self.text(c, "FCMA", center, cy + 84.0 * d, 21.0, 700, look.fg, 1.0, 1);
                     let version = format!(
-                        "{} {}  ·  tuan991 / Azr by Ericismee",
+                        "{} {}  ·  FCMA Cyber Glass",
                         prefs::tr("Version"),
                         env!("CARGO_PKG_VERSION")
                     );
@@ -1594,11 +1632,11 @@ impl Win {
                         c,
                         &version,
                         center,
-                        cy + 103.0 * d,
+                        cy + 112.0 * d,
                         12.0,
                         500,
-                        look.fg,
-                        0.74,
+                        accent,
+                        0.92,
                         1,
                     );
                 }
@@ -2499,11 +2537,11 @@ impl Win {
                     ],
                 ),
                 (
-                    Some(prefs::tr("Original project")),
+                    Some(prefs::tr("Releases & updates")),
                     vec![RowDef::ProjectLink(
-                        prefs::tr("Azr by Ericismee"),
-                        "github.com/Ericismee/Azr",
-                        "\u{EB51}",
+                        prefs::tr("FCMA Releases"),
+                        "github.com/tuan991/FCMA/releases",
+                        "\u{E896}",
                         Action::ProjectSupport,
                     )],
                 ),
@@ -2682,7 +2720,24 @@ impl Win {
             self.side.push((idx, (rx, sy, rw, rh), ic.clone()));
             let c = &ic;
             if sel {
-                self.rect(c, rx, sy, rw, rh, 10.0 * d, crate::prefs::accent_c(235));
+                self.rect(
+                    c,
+                    rx,
+                    sy,
+                    rw,
+                    rh,
+                    11.0 * d,
+                    crate::prefs::accent_c(if look.dark { 58 } else { 225 }),
+                );
+                self.rect(
+                    c,
+                    rx + 1.5 * d,
+                    sy + 7.0 * d,
+                    3.0 * d,
+                    rh - 14.0 * d,
+                    1.5 * d,
+                    crate::prefs::accent_c(255),
+                );
             }
             self.rect(
                 c,
@@ -2790,36 +2845,69 @@ impl Win {
             );
             self.side_bar = Some(((bx - 6.0 * d, track_top, bw + 12.0 * d, track_h), th));
         }
+        let badge_x = 16.0 * d;
+        let badge_y = (H - 46.0) * d;
+        let badge_w = (SIDEBAR_W - 32.0) * d;
+        let badge_h = 36.0 * d;
+        self.rect(
+            c,
+            badge_x,
+            badge_y,
+            badge_w,
+            badge_h,
+            11.0 * d,
+            if look.dark {
+                col([18, 28, 48], 170)
+            } else {
+                col([255, 255, 255], 175)
+            },
+        );
+        let logo_px = (24.0 * d).round() as u32;
+        let logo_key = format!("side-logo-{logo_px}");
+        let logo_surf = self.thumbs.get(&logo_key).cloned().or_else(|| {
+            let image = crate::menulogo::original_bitmap(logo_px)?;
+            let mut pixels = vec![0; (logo_px * logo_px * 4) as usize];
+            let offset = ((logo_px - image.w) / 2, (logo_px - image.h) / 2);
+            for (row, src) in image.bgra.chunks_exact(image.w as usize * 4).enumerate() {
+                let start = ((row + offset.1 as usize) * logo_px as usize + offset.0 as usize) * 4;
+                pixels[start..start + src.len()].copy_from_slice(src);
+            }
+            self.thumb_surface(logo_key, logo_px, logo_px, || pixels)
+        });
+        if let Some(surface) = logo_surf {
+            let sz = logo_px as f32;
+            self.sprite(
+                c,
+                &surface,
+                badge_x + 8.0 * d,
+                badge_y + (badge_h - sz) / 2.0,
+                sz,
+                sz,
+            );
+        }
         self.text(
             c,
             "FCMA",
-            SIDEBAR_W * d / 2.0,
-            (H - 39.0) * d,
+            badge_x + 40.0 * d,
+            badge_y + 5.0 * d,
             12.0,
-            600,
+            700,
             look.fg,
-            0.65,
-            1,
+            0.96,
+            0,
         );
-
         self.text(
             c,
-            concat!("v", env!("CARGO_PKG_VERSION")),
-            SIDEBAR_W * d / 2.0,
-            (H - 25.0) * d,
-            11.0,
+            concat!("v", env!("CARGO_PKG_VERSION"), " · Cyber"),
+            badge_x + 40.0 * d,
+            badge_y + 19.0 * d,
+            10.5,
             500,
-            look.fg,
-            0.65,
-            1,
+            prefs::accent(),
+            0.92,
+            0,
         );
-        self.region_fixed(
-            14.0 * d,
-            (H - 47.0) * d,
-            (SIDEBAR_W - 28.0) * d,
-            40.0 * d,
-            Action::Tab(9),
-        );
+        self.region_fixed(badge_x, badge_y, badge_w, badge_h, Action::Tab(9));
 
         let (bx, by, bw, bh) = (CONTENT_X * d, 11.0 * d, 64.0 * d, 28.0 * d);
         self.rect(c, bx, by, bw, bh, 14.0 * d, col(look.fg, 24));
@@ -3612,7 +3700,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                     fcma_platform::launch::open("https://github.com/tuan991/FCMA/discussions/3")
                 }
                 Some(Action::ProjectSupport) => {
-                    fcma_platform::launch::open("https://github.com/Ericismee/Azr/")
+                    fcma_platform::launch::open("https://github.com/tuan991/FCMA/releases")
                 }
                 Some(Action::Minimize) => {
                     let _ = ShowWindow(hwnd, SW_MINIMIZE);

@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "fcma-app"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "fcma-core",
  "fcma-platform",
@@ -109,11 +109,11 @@ dependencies = [
 
 [[package]]
 name = "fcma-core"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "fcma-guard"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "fcma-core",
  "fcma-platform",
@@ -122,7 +122,7 @@ dependencies = [
 
 [[package]]
 name = "fcma-platform"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "fcma-core",
  "serde",
@@ -135,7 +135,7 @@ dependencies = [
 
 [[package]]
 name = "fcma-ui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "windows 0.62.2",
  "windows-core 0.62.2",

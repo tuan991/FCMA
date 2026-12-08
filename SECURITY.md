@@ -1,7 +1,13 @@
-# Security
+# Security Policy — FCMA
 
-FCMA 0.2 is an initial preview based on Azr. No long-term support schedule or response-time guarantee is established.
+FCMA is an active Windows 11 desktop workspace built in Rust.
 
-Report reproducible, non-sensitive defects in this repository's Issues. Do not post credentials, private files or exploit details publicly. For a sensitive vulnerability, use GitHub's private vulnerability reporting feature if it is enabled; otherwise contact the repository owner to agree on a private reporting channel.
+## Reporting a Vulnerability
 
-Autostart, taskbar takeover, clipboard history, online lyrics and LAN file sharing are opt-in. LAN sharing uses unencrypted HTTP and should only be enabled on a trusted network. Builds are unsigned.
+Report reproducible, non-sensitive defects in [GitHub Issues](https://github.com/tuan991/FCMA/issues). Do not post credentials, private files, or exploit details publicly. For sensitive vulnerabilities, use GitHub's private vulnerability reporting feature or contact the repository maintainer directly.
+
+## Privacy & Opt-In Features
+
+- **Autostart**, **taskbar takeover**, **clipboard history**, **online lyrics**, and **LAN file sharing** are strictly opt-in and disabled by default on first launch.
+- LAN file sharing operates over local HTTP and should only be enabled on trusted private networks.
+- Community builds are currently unsigned; verify release integrity using the published `SHA256SUMS.txt` and bundled `SHA256.json`.

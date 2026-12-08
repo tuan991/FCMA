@@ -4,7 +4,7 @@
   #error PayloadDir must point to the binary-only staging folder.
 #endif
 
-#define FCMAVersion "0.2.0"
+#define FCMAVersion "0.3.0"
 #ifdef Windows10Preview
   #define FCMAMinVersion "10.0.19045"
   #define FCMASetupName "FCMA-Setup-Windows10-x64"

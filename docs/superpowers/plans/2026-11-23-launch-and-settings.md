@@ -1,4 +1,4 @@
-# Azr app launching and settings
+﻿# FCMA app launching and settings
 
 1. Reproduce launch target handling with tests, preserve shell URLs and launch visible tools through the Windows shell.
 2. Remove window parking from opening effects, keep Windows native open and close effects, and move optional minimize previews off the UI thread.
